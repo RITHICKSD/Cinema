@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services | CineMax Premium Cinemas</title>
+  <meta name="description" content="Explore CineMax's full suite of cinema services — IMAX, 4DX, VIP lounges, private hire, in-seat dining, and more.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="nav-overlay"></div>
+
+<!-- HEADER -->
+<header class="site-header" id="site-header">
+  <div class="nav-wrapper">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon"><i class="fas fa-film"></i></div>
+      <div class="logo-text">
+        <span class="logo-name">CINE<span>MAX</span></span>
+        <span class="logo-tagline">Premium Cinemas</span>
+      </div>
+    </a>
+    <ul class="nav-menu" id="nav-menu">
+      <li class="nav-item">
+        <a href="index.html" class="nav-link" data-page="services.html">Home <i class="fas fa-chevron-down nav-arrow"></i></a>
+        <div class="nav-dropdown">
+          <a href="index.html" class="dropdown-link" data-page="index.html"><i class="fas fa-home"></i> Home 1 – Classic</a>
+          <a href="home2.html" class="dropdown-link" data-page="home2.html"><i class="fas fa-film"></i> Home 2 – Cinematic</a>
+        </div>
+      </li>
+      <li class="nav-item"><a href="about.html" class="nav-link" data-page="about.html">About</a></li>
+      <li class="nav-item"><a href="services.html" class="nav-link" data-page="services.html">Services</a></li>
+      <li class="nav-item"><a href="movies.html" class="nav-link" data-page="movies.html">Now Showing</a></li>
+      <li class="nav-item"><a href="membership.html" class="nav-link" data-page="membership.html">Membership</a></li>
+      <li class="nav-item"><a href="contact.html" class="nav-link" data-page="contact.html">Contact</a></li>
+      <li class="nav-item">
+        <a href="#" class="nav-link">Dashboard <i class="fas fa-chevron-down nav-arrow"></i></a>
+        <div class="nav-dropdown">
+          <a href="user-dashboard.html" class="dropdown-link"><i class="fas fa-gauge"></i> User Dashboard</a>
+          <a href="admin-dashboard.html" class="dropdown-link"><i class="fas fa-gauge-high"></i> Admin Dashboard</a>
+        </div>
+      </li>
+      <li class="nav-item mobile-login" style="display:none;">
+        <a href="login.html" class="btn btn-primary" style="width:100%;justify-content:center;"><i class="fas fa-sign-in-alt"></i> Login</a>
+      </li>
+    </ul>
+    <div class="nav-controls">
+      <button class="ctrl-btn" data-theme-toggle title="Toggle Dark/Light Mode"><i class="fas fa-sun"></i></button>
+      <button class="ctrl-btn" data-direction-toggle title="Toggle RTL/LTR"><i class="fas fa-exchange-alt"></i></button>
+      <a href="login.html" class="btn-login"><i class="fas fa-sign-in-alt"></i> Login</a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle Navigation"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================
+     SECTION 1: SERVICES HERO
+     ============================================================ -->
+<section class="page-hero" style="min-height:70vh;">
+  <div class="page-hero-bg" style="background-image:url('https://images.pexels.com/photos/15110330/pexels-photo-15110330.jpeg?auto=compress&cs=tinysrgb&w=1920');"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="container page-hero-content">
+    <nav class="breadcrumb reveal" aria-label="Breadcrumb">
+      <a href="index.html">Home</a>
+      <i class="fas fa-chevron-right separator"></i>
+      <span class="current">Services</span>
+    </nav>
+    <span class="section-label reveal delay-1" style="text-align:center;"><i class="fas fa-stars"></i> What We Offer</span>
+    <h1 class="reveal delay-2" style="color:#fff;max-width:800px;margin:0 auto;">Premium Services for <span class="gradient-text">Every Moviegoer</span></h1>
+    <p class="reveal delay-3" style="color:rgba(255,255,255,0.75);max-width:560px;margin:var(--space-xl) auto 0;font-size:1.1rem;">
+      From IMAX to in-seat fine dining, we've built every service around one idea — your night should be unforgettable.
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 2: MAIN SERVICES OVERVIEW
+     ============================================================ -->
+<section class="section" id="services-overview">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label"><i class="fas fa-th-large"></i> Core Offerings</span>
+      <h2 class="section-title">Everything Under <span>One Roof</span></h2>
+      <p class="section-subtitle">Six signature services that make CineMax the region's premier entertainment destination.</p>
+    </div>
+
+    <div class="grid-3">
+
+      <div class="feature-card reveal delay-1">
+        <div class="feature-icon"><i class="fas fa-expand"></i></div>
+        <h3 class="feature-title">IMAX Laser</h3>
+        <p class="feature-desc">The world's most immersive movie format. 1.43:1 aspect ratio, 12k laser projection, and a 12-channel audio system that fills every corner of the hall.</p>
+        <a href="#imax-detail" class="btn btn-outline-primary btn-sm" style="margin-top:var(--space-lg);">Learn More <i class="fas fa-arrow-right"></i></a>
+      </div>
+
+      <div class="feature-card reveal delay-2">
+        <div class="feature-icon"><i class="fas fa-wind"></i></div>
+        <h3 class="feature-title">4DX Motion</h3>
+        <p class="feature-desc">Motion-synchronized seats with rain, wind, scent, vibration, and lightning effects. The seat moves with the film — literally.</p>
+        <a href="#" class="btn btn-outline-primary btn-sm" style="margin-top:var(--space-lg);">Learn More <i class="fas fa-arrow-right"></i></a>
+      </div>
+
+      <div class="feature-card reveal delay-3">
+        <div class="feature-icon"><i class="fas fa-gem"></i></div>
+        <h3 class="feature-title">VIP Suites</h3>
+        <p class="feature-desc">Private 2-seat and 4-seat pods with heated electric recliners, personal menus, and a dedicated butler for every two-pod cluster.</p>
+        <a href="#" class="btn btn-outline-primary btn-sm" style="margin-top:var(--space-lg);">Learn More <i class="fas fa-arrow-right"></i></a>
+      </div>
+
+      <div class="feature-card reveal delay-1">
+        <div class="feature-icon"><i class="fas fa-utensils"></i></div>
+        <h3 class="feature-title">In-Seat Dining</h3>
+        <p class="feature-desc">Order from our full gourmet menu on the app before or during the film. Hot food arrives silently, right to your armrest tray.</p>
+        <a href="#" class="btn btn-outline-primary btn-sm" style="margin-top:var(--space-lg);">View Menu <i class="fas fa-arrow-right"></i></a>
+      </div>
+
+      <div class="feature-card reveal delay-2">
+        <div class="feature-icon"><i class="fas fa-moon"></i></div>
+        <h3 class="feature-title">Private Hire</h3>
+        <p class="feature-desc">Exclusive hall rental for corporate events, birthday parties, proposals, and premieres. Full catering and AV support included.</p>
+        <a href="contact.html" class="btn btn-outline-primary btn-sm" style="margin-top:var(--space-lg);">Enquire <i class="fas fa-arrow-right"></i></a>
+      </div>
+
+      <div class="feature-card reveal delay-3">
+        <div class="feature-icon"><i class="fas fa-gift"></i></div>
+        <h3 class="feature-title">Gift Cards</h3>
+        <p class="feature-desc">Digital and physical gift cards in any denomination. Redeemable on tickets, food, merchandise, and memberships.</p>
+        <a href="#" class="btn btn-outline-primary btn-sm" style="margin-top:var(--space-lg);">Buy Now <i class="fas fa-arrow-right"></i></a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 3: IMAX DETAIL SHOWCASE
+     ============================================================ -->
+<section class="section bg-dark-alt" id="imax-detail">
+  <div class="container">
+    <div class="grid-2" style="align-items:center;gap:var(--space-4xl);">
+
+      <div class="reveal-left">
+        <span class="section-label"><i class="fas fa-certificate"></i> Flagship Experience</span>
+        <h2 class="section-title">The IMAX at <span>CineMax</span></h2>
+        <p style="margin-bottom:var(--space-xl);">
+          Our IMAX hall is the centrepiece of CineMax — a 400-seat amphitheatre with a 26-metre screen and dual 4K laser projectors delivering the sharpest image ever put on film.
+        </p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-lg);margin-bottom:var(--space-xl);">
+          <div style="padding:var(--space-lg);background:var(--bg-glass);border:1px solid var(--border-color);border-radius:var(--radius-lg);">
+            <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--primary);">26m</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Screen Width</div>
+          </div>
+          <div style="padding:var(--space-lg);background:var(--bg-glass);border:1px solid var(--border-color);border-radius:var(--radius-lg);">
+            <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--primary);">12ch</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Audio Channels</div>
+          </div>
+          <div style="padding:var(--space-lg);background:var(--bg-glass);border:1px solid var(--border-color);border-radius:var(--radius-lg);">
+            <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--primary);">4K</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Laser Projection</div>
+          </div>
+          <div style="padding:var(--space-lg);background:var(--bg-glass);border:1px solid var(--border-color);border-radius:var(--radius-lg);">
+            <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--primary);">400</div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">Recliner Seats</div>
+          </div>
+        </div>
+
+        <a href="movies.html" class="btn btn-primary btn-lg"><i class="fas fa-ticket"></i> Book IMAX Tickets</a>
+      </div>
+
+      <div class="reveal-right">
+        <div style="position:relative;border-radius:var(--radius-xl);overflow:hidden;">
+          <img src="https://deadline.com/wp-content/uploads/2021/04/Imax-logo.jpg" alt="IMAX Hall" style="width:100%;aspect-ratio:4/3;object-fit:cover;background:#000;">
+          <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(10,10,15,0.5) 0%, transparent 60%);"></div>
+          <div style="position:absolute;bottom:var(--space-xl);left:var(--space-xl);">
+            <span class="badge badge-primary" style="font-size:0.85rem;padding:8px 16px;"><i class="fas fa-certificate"></i> IMAX Certified</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 4: FEATURES & CAPABILITIES
+     ============================================================ -->
+<section class="section" id="features-capabilities">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label"><i class="fas fa-star"></i> Features &amp; Capabilities</span>
+      <h2 class="section-title">Built for <span>Every Audience</span></h2>
+      <p class="section-subtitle">Accessibility, comfort, and technology — all designed with you in mind.</p>
+    </div>
+
+    <div class="grid-4">
+
+      <div class="feature-card reveal delay-1">
+        <div class="feature-icon"><i class="fas fa-wheelchair"></i></div>
+        <h3 class="feature-title">Full Accessibility</h3>
+        <p class="feature-desc">Wheelchair spaces, hearing loops, audio description headsets, and tactile pathways throughout.</p>
+      </div>
+
+      <div class="feature-card reveal delay-2">
+        <div class="feature-icon"><i class="fas fa-mobile-screen"></i></div>
+        <h3 class="feature-title">Mobile App Booking</h3>
+        <p class="feature-desc">Browse movies, pick seats, pre-order food, and check in — all from one seamless app.</p>
+      </div>
+
+      <div class="feature-card reveal delay-3">
+        <div class="feature-icon"><i class="fas fa-parking"></i></div>
+        <h3 class="feature-title">Free Parking</h3>
+        <p class="feature-desc">600-space multi-storey car park with EV charging stations and validated 3-hour free parking.</p>
+      </div>
+
+      <div class="feature-card reveal delay-4">
+        <div class="feature-icon"><i class="fas fa-baby"></i></div>
+        <h3 class="feature-title">Parent &amp; Baby Screenings</h3>
+        <p class="feature-desc">Weekly daytime showings with slightly raised lighting, lowered volume, and a relaxed no-judgment atmosphere.</p>
+      </div>
+
+      <div class="feature-card reveal delay-1">
+        <div class="feature-icon"><i class="fas fa-id-card"></i></div>
+        <h3 class="feature-title">Loyalty Rewards</h3>
+        <p class="feature-desc">Earn CinePoints on every purchase. Redeem for free tickets, upgrades, and exclusive merchandise.</p>
+      </div>
+
+      <div class="feature-card reveal delay-2">
+        <div class="feature-icon"><i class="fas fa-closed-captioning"></i></div>
+        <h3 class="feature-title">Subtitled Screenings</h3>
+        <p class="feature-desc">Regular open-caption and hard-of-hearing screenings, with individual caption glasses available on all shows.</p>
+      </div>
+
+      <div class="feature-card reveal delay-3">
+        <div class="feature-icon"><i class="fas fa-graduation-cap"></i></div>
+        <h3 class="feature-title">Schools Programme</h3>
+        <p class="feature-desc">Curriculum-linked screenings, filmmaker Q&As, and workshop sessions for educational groups.</p>
+      </div>
+
+      <div class="feature-card reveal delay-4">
+        <div class="feature-icon"><i class="fas fa-champagne-glasses"></i></div>
+        <h3 class="feature-title">Event Packages</h3>
+        <p class="feature-desc">Tailored corporate and private event packages with red carpet arrival, branded content, and hosted experiences.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 5: WORKING PROCESS
+     ============================================================ -->
+<section class="section bg-dark-alt section-pattern" id="working-process">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label"><i class="fas fa-route"></i> How We Work</span>
+      <h2 class="section-title">From Booking to <span>Big Screen</span></h2>
+      <p class="section-subtitle">Our five-step process ensures every visit is seamless, start to finish.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr;gap:var(--space-xl);max-width:900px;margin:0 auto;">
+
+      <div class="step-item reveal">
+        <div class="step-number">01</div>
+        <div class="step-content">
+          <div class="step-title">Browse &amp; Choose</div>
+          <div class="step-desc">Explore our full programme on our website or app. Filter by genre, hall type, day, or rating. Read synopses, watch trailers, and check audience scores before you commit.</div>
+        </div>
+      </div>
+
+      <div class="step-item reveal delay-1">
+        <div class="step-number">02</div>
+        <div class="step-content">
+          <div class="step-title">Pick Your Seats</div>
+          <div class="step-desc">Our interactive seat map shows real-time availability. Toggle between Standard, Recliner, VIP Pod, 4DX, and IMAX zones. The best seats in the house are always visible.</div>
+        </div>
+      </div>
+
+      <div class="step-item reveal delay-2">
+        <div class="step-number">03</div>
+        <div class="step-content">
+          <div class="step-title">Pre-Order Food &amp; Drinks</div>
+          <div class="step-desc">Add items from our menu to your booking. Pre-orders are ready for collection when you arrive — or choose in-seat delivery for the ultimate comfort.</div>
+        </div>
+      </div>
+
+      <div class="step-item reveal delay-3">
+        <div class="step-number">04</div>
+        <div class="step-content">
+          <div class="step-title">Arrive &amp; Check In</div>
+          <div class="step-desc">Walk in, tap your phone on the reader, and you're in. No queues, no printed tickets, no waiting. Our concierge team is on hand if you need any assistance.</div>
+        </div>
+      </div>
+
+      <div class="step-item reveal delay-4">
+        <div class="step-number">05</div>
+        <div class="step-content">
+          <div class="step-title">Experience the Magic</div>
+          <div class="step-desc">Sink into your seat, dim the house, and let us take care of everything else. Rate your visit afterwards and earn CinePoints for your loyalty.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 6: CTA / GET STARTED
+     ============================================================ -->
+<section class="section" id="services-cta">
+  <div class="container">
+
+    <div class="grid-2" style="gap:var(--space-xl);margin-bottom:var(--space-5xl);">
+
+      <div class="reveal-left" style="background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-xl);padding:var(--space-3xl);position:relative;overflow:hidden;">
+        <div style="position:absolute;top:0;right:0;width:120px;height:120px;background:rgba(229,9,20,0.07);border-radius:0 0 0 100%;"></div>
+        <div class="feature-icon" style="margin-bottom:var(--space-xl);"><i class="fas fa-moon"></i></div>
+        <h3 class="section-title" style="font-size:1.5rem;margin-bottom:var(--space-md);">Hire a Private <span>Hall</span></h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.8;margin-bottom:var(--space-xl);">
+          Transform any of our halls into an exclusive venue for your corporate event, birthday, proposal, or brand activation. Full AV, catering, and staffing provided.
+        </p>
+        <ul style="display:flex;flex-direction:column;gap:var(--space-sm);margin-bottom:var(--space-xl);">
+          <li class="pricing-feature"><i class="fas fa-check"></i> Halls from 40 to 400 seats</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> Customisable screen content</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> Dedicated event coordinator</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> Branding &amp; theming options</li>
+        </ul>
+        <a href="contact.html" class="btn btn-primary"><i class="fas fa-phone"></i> Enquire Now</a>
+      </div>
+
+      <div class="reveal-right" style="background:var(--gradient-primary);border-radius:var(--radius-xl);padding:var(--space-3xl);position:relative;overflow:hidden;">
+        <div style="position:absolute;top:0;right:0;width:120px;height:120px;background:rgba(255,255,255,0.08);border-radius:0 0 0 100%;"></div>
+        <div class="feature-icon" style="margin-bottom:var(--space-xl);background:rgba(255,255,255,0.15);color:#fff;"><i class="fas fa-crown"></i></div>
+        <h3 class="section-title" style="font-size:1.5rem;margin-bottom:var(--space-md);color:#fff;">Upgrade to VIP <span style="color:var(--accent);">Today</span></h3>
+        <p style="color:rgba(255,255,255,0.8);font-size:0.9rem;line-height:1.8;margin-bottom:var(--space-xl);">
+          VIP membership unlocks our suites, priority lanes, quarterly hampers, and invitations to director's cut screenings not available to the public.
+        </p>
+        <ul style="display:flex;flex-direction:column;gap:var(--space-sm);margin-bottom:var(--space-xl);">
+          <li style="display:flex;align-items:center;gap:var(--space-sm);font-size:0.9rem;color:rgba(255,255,255,0.9);"><i class="fas fa-check" style="color:var(--accent);"></i> Electric recliner pod seating</li>
+          <li style="display:flex;align-items:center;gap:var(--space-sm);font-size:0.9rem;color:rgba(255,255,255,0.9);"><i class="fas fa-check" style="color:var(--accent);"></i> Private pre-show lounge</li>
+          <li style="display:flex;align-items:center;gap:var(--space-sm);font-size:0.9rem;color:rgba(255,255,255,0.9);"><i class="fas fa-check" style="color:var(--accent);"></i> Unlimited popcorn &amp; soft drinks</li>
+          <li style="display:flex;align-items:center;gap:var(--space-sm);font-size:0.9rem;color:rgba(255,255,255,0.9);"><i class="fas fa-check" style="color:var(--accent);"></i> Two guest passes per month</li>
+        </ul>
+        <a href="membership.html" class="btn btn-gold"><i class="fas fa-gem"></i> Explore VIP</a>
+      </div>
+
+    </div>
+
+    <!-- Bottom CTA strip -->
+    <div class="reveal" style="text-align:center;padding:var(--space-3xl);background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-xl);">
+      <h2 style="margin-bottom:var(--space-md);">Not Sure Which Service Is <span class="gradient-text">Right for You?</span></h2>
+      <p style="color:var(--text-muted);max-width:480px;margin:0 auto var(--space-xl);">Our team is happy to advise. Drop us a message and we'll match you with the perfect experience.</p>
+      <div class="flex-center gap-lg" style="flex-wrap:wrap;">
+        <a href="contact.html" class="btn btn-primary btn-lg"><i class="fas fa-comments"></i> Talk to Us</a>
+        <a href="movies.html" class="btn btn-secondary btn-lg">Browse Movies</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo">
+          <div class="logo-icon"><i class="fas fa-film"></i></div>
+          <div class="logo-text"><span class="logo-name">CINE<span>MAX</span></span><span class="logo-tagline">Premium Cinemas</span></div>
+        </a>
+        <p class="footer-desc">Your ultimate cinematic destination. Experience blockbusters, indie gems, and special screenings in state-of-the-art halls.</p>
+        <div class="social-links">
+          <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="social-link" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+          <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-link" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+          <a href="#" class="social-link" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-col-title">Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="index.html" class="footer-link">Home</a></li>
+          <li><a href="about.html" class="footer-link">About Us</a></li>
+          <li><a href="services.html" class="footer-link">Our Services</a></li>
+          <li><a href="movies.html" class="footer-link">Now Showing</a></li>
+          <li><a href="membership.html" class="footer-link">Membership</a></li>
+          <li><a href="contact.html" class="footer-link">Contact Us</a></li>
+          <li><a href="user-dashboard.html" class="footer-link">User Dashboard</a></li>
+          <li><a href="admin-dashboard.html" class="footer-link">Admin Dashboard</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-col-title">Our Services</h4>
+        <ul class="footer-links">
+          <li><a href="services.html" class="footer-link">IMAX Experience</a></li>
+          <li><a href="services.html" class="footer-link">4DX Screenings</a></li>
+          <li><a href="services.html" class="footer-link">VIP Lounges</a></li>
+          <li><a href="services.html" class="footer-link">Private Screenings</a></li>
+          <li><a href="services.html" class="footer-link">Online Booking</a></li>
+          <li><a href="services.html" class="footer-link">Gift Cards</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-col-title">Contact Us</h4>
+        <div class="footer-contact-items">
+          <div class="footer-contact-item">
+            <div class="footer-contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div class="footer-contact-text"><span>Location</span><p>42 Cinema Boulevard, Downtown District</p></div>
+          </div>
+          <div class="footer-contact-item">
+            <div class="footer-contact-icon"><i class="fas fa-phone"></i></div>
+            <div class="footer-contact-text"><span>Phone</span><a href="tel:+18005246369">+1 (800) 524-CINE</a></div>
+          </div>
+          <div class="footer-contact-item">
+            <div class="footer-contact-icon"><i class="fas fa-envelope"></i></div>
+            <div class="footer-contact-text"><span>Email</span><a href="mailto:hello@cinemax.com">hello@cinemax.com</a></div>
+          </div>
+        </div>
+        <h4 class="footer-col-title" style="margin-top:1.5rem;">Newsletter</h4>
+        <form class="newsletter-form" onsubmit="return false;">
+          <input type="email" class="newsletter-input" placeholder="Your email address" aria-label="Email for newsletter">
+          <button type="submit" class="newsletter-btn" aria-label="Subscribe"><i class="fas fa-paper-plane"></i></button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copyright">&copy; 2026 <span>CineMax</span>. All Rights Reserved.</p>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms &amp; Conditions</a>
+        <a href="#">Cookie Policy</a>
+        <a href="#">Accessibility</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<button class="back-to-top" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

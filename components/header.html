@@ -1,0 +1,117 @@
+<!-- ============================================================
+     CINEMAX - Common Header Component
+     Include this in every page inside the <body> tag
+     ============================================================ -->
+
+<!-- Page Loader -->
+<div id="page-loader">
+  <div class="loader-logo">CINE<span>MAX</span></div>
+  <div class="loader-bar"><div class="loader-progress"></div></div>
+</div>
+
+<!-- Mobile Nav Overlay -->
+<div class="nav-overlay"></div>
+
+<!-- Header -->
+<header class="site-header" id="site-header">
+  <div class="nav-wrapper">
+
+    <!-- Logo -->
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon">🎬</div>
+      <div class="logo-text">
+        <span class="logo-name">CINE<span>MAX</span></span>
+        <span class="logo-tagline">Premium Cinemas</span>
+      </div>
+    </a>
+
+    <!-- Center Navigation -->
+    <ul class="nav-menu" id="nav-menu">
+
+      <!-- Home Dropdown -->
+      <li class="nav-item">
+        <a href="index.html" class="nav-link" data-page="index.html">
+          Home <i class="fas fa-chevron-down nav-arrow"></i>
+        </a>
+        <div class="nav-dropdown">
+          <a href="index.html" class="dropdown-link" data-page="index.html">
+            <i class="fas fa-home"></i> Home 1 – Classic
+          </a>
+          <a href="home2.html" class="dropdown-link" data-page="home2.html">
+            <i class="fas fa-film"></i> Home 2 – Cinematic
+          </a>
+        </div>
+      </li>
+
+      <!-- About -->
+      <li class="nav-item">
+        <a href="about.html" class="nav-link" data-page="about.html">About</a>
+      </li>
+
+      <!-- Services -->
+      <li class="nav-item">
+        <a href="services.html" class="nav-link" data-page="services.html">Services</a>
+      </li>
+
+      <!-- Now Showing -->
+      <li class="nav-item">
+        <a href="movies.html" class="nav-link" data-page="movies.html">Now Showing</a>
+      </li>
+
+      <!-- Membership -->
+      <li class="nav-item">
+        <a href="membership.html" class="nav-link" data-page="membership.html">Membership</a>
+      </li>
+
+      <!-- Contact -->
+      <li class="nav-item">
+        <a href="contact.html" class="nav-link" data-page="contact.html">Contact</a>
+      </li>
+
+      <!-- Dashboard Dropdown -->
+      <li class="nav-item">
+        <a href="#" class="nav-link">
+          Dashboard <i class="fas fa-chevron-down nav-arrow"></i>
+        </a>
+        <div class="nav-dropdown">
+          <a href="user-dashboard.html" class="dropdown-link disabled">
+            <i class="fas fa-user"></i> User Dashboard
+            <span class="dropdown-badge">Soon</span>
+          </a>
+          <a href="admin-dashboard.html" class="dropdown-link disabled">
+            <i class="fas fa-cog"></i> Admin Dashboard
+            <span class="dropdown-badge">Soon</span>
+          </a>
+        </div>
+      </li>
+
+      <!-- Mobile Login (shown only in mobile nav) -->
+      <li class="nav-item mobile-login" style="display:none;">
+        <a href="login.html" class="btn btn-primary" style="width:100%;justify-content:center;">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </a>
+      </li>
+
+    </ul>
+
+    <!-- Right Controls -->
+    <div class="nav-controls">
+      <button class="ctrl-btn" data-theme-toggle title="Toggle Dark/Light Mode" aria-label="Toggle Theme">
+        <i class="fas fa-sun"></i>
+      </button>
+      <button class="ctrl-btn" data-direction-toggle title="Toggle RTL/LTR" aria-label="Toggle Direction">
+        <i class="fas fa-exchange-alt"></i>
+      </button>
+      <a href="login.html" class="btn-login">
+        <i class="fas fa-sign-in-alt"></i> Login
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle Navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+  </div>
+</header>
+<!-- End Header -->

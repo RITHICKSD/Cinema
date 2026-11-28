@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Membership &amp; Pricing | CineMax Premium Cinemas</title>
+  <meta name="description" content="Join CineMax Membership — save on every ticket, access exclusive lounges, and enjoy unlimited movies from just $12/month.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .pricing-toggle-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-3xl);
+    }
+    .toggle-label {
+      font-family: var(--font-display);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .toggle-switch {
+      position: relative;
+      width: 56px;
+      height: 28px;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background: var(--primary);
+      border-radius: 50%;
+      transition: transform 0.3s;
+    }
+    .toggle-switch input:checked + .toggle-track { background: rgba(229,9,20,0.15); border-color: var(--primary); }
+    .toggle-switch input:checked + .toggle-track::after { transform: translateX(28px); }
+    .save-badge {
+      background: rgba(16,185,129,0.15);
+      color: #10b981;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+    .compare-table th, .compare-table td {
+      padding: 14px var(--space-xl);
+      text-align: center;
+      font-size: 0.875rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .compare-table th {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .compare-table td:first-child { text-align: left; color: var(--text-secondary); }
+    .compare-table th:first-child { text-align: left; }
+    .compare-table thead tr { background: var(--bg-elevated); }
+    .compare-table tbody tr:nth-child(even) { background: var(--bg-glass); }
+    .compare-table .check-y { color: #10b981; font-size: 1rem; }
+    .compare-table .check-n { color: var(--text-muted); font-size: 1rem; }
+    .compare-table .check-p { color: var(--secondary); font-size: 0.8rem; font-weight: 600; }
+    .perk-card {
+      padding: var(--space-xl);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      display: flex;
+      gap: var(--space-lg);
+      align-items: flex-start;
+      transition: all var(--transition-base);
+    }
+    .perk-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+    .perk-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-lg);
+      background: rgba(229,9,20,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="nav-overlay"></div>
+
+<!-- HEADER -->
+<header class="site-header" id="site-header">
+  <div class="nav-wrapper">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon"><i class="fas fa-film"></i></div>
+      <div class="logo-text"><span class="logo-name">CINE<span>MAX</span></span><span class="logo-tagline">Premium Cinemas</span></div>
+    </a>
+    <ul class="nav-menu" id="nav-menu">
+      <li class="nav-item">
+        <a href="index.html" class="nav-link" data-page="membership.html">Home <i class="fas fa-chevron-down nav-arrow"></i></a>
+        <div class="nav-dropdown">
+          <a href="index.html" class="dropdown-link"><i class="fas fa-home"></i> Home 1 – Classic</a>
+          <a href="home2.html" class="dropdown-link"><i class="fas fa-film"></i> Home 2 – Cinematic</a>
+        </div>
+      </li>
+      <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+      <li class="nav-item"><a href="services.html" class="nav-link">Services</a></li>
+      <li class="nav-item"><a href="movies.html" class="nav-link">Now Showing</a></li>
+      <li class="nav-item"><a href="membership.html" class="nav-link active">Membership</a></li>
+      <li class="nav-item"><a href="contact.html" class="nav-link">Contact</a></li>
+      <li class="nav-item">
+        <a href="#" class="nav-link">Dashboard <i class="fas fa-chevron-down nav-arrow"></i></a>
+        <div class="nav-dropdown">
+          <a href="user-dashboard.html" class="dropdown-link"><i class="fas fa-gauge"></i> User Dashboard</a>
+          <a href="admin-dashboard.html" class="dropdown-link"><i class="fas fa-gauge-high"></i> Admin Dashboard</a>
+        </div>
+      </li>
+      <li class="nav-item mobile-login" style="display:none;"><a href="login.html" class="btn btn-primary" style="width:100%;justify-content:center;"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+    </ul>
+    <div class="nav-controls">
+      <button class="ctrl-btn" data-theme-toggle title="Toggle Dark/Light Mode"><i class="fas fa-sun"></i></button>
+      <button class="ctrl-btn" data-direction-toggle title="Toggle RTL/LTR"><i class="fas fa-exchange-alt"></i></button>
+      <a href="login.html" class="btn-login"><i class="fas fa-sign-in-alt"></i> Login</a>
+      <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================
+     SECTION 1: HERO
+     ============================================================ -->
+<section class="page-hero" style="min-height:70vh;">
+  <div class="page-hero-bg" style="background-image:url('https://images.pexels.com/photos/32642488/pexels-photo-32642488.jpeg?auto=compress&cs=tinysrgb&w=1920');"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="container page-hero-content">
+    <nav class="breadcrumb reveal" aria-label="Breadcrumb">
+      <a href="index.html">Home</a>
+      <i class="fas fa-chevron-right separator"></i>
+      <span class="current">Membership</span>
+    </nav>
+    <span class="section-label reveal delay-1" style="text-align:center;"><i class="fas fa-crown"></i> CineMax Membership</span>
+    <h1 class="reveal delay-2" style="color:#fff;">More Movies. <span class="gold-text">Less Cost.</span></h1>
+    <p class="reveal delay-3" style="color:rgba(255,255,255,0.8);max-width:540px;margin:var(--space-xl) auto 0;font-size:1.1rem;">
+      Join 50,000 members who already pay less, see more, and enjoy exclusive perks every time they visit CineMax.
+    </p>
+    <div class="flex-center gap-lg reveal delay-4" style="margin-top:var(--space-2xl);flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:var(--space-sm);">
+        <div style="display:flex;">
+          <div style="width:36px;height:36px;border-radius:50%;border:2px solid var(--primary);background:linear-gradient(135deg,#E50914,#b30710);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:0.72rem;font-weight:800;color:#fff;">TR</div>
+          <div style="width:36px;height:36px;border-radius:50%;border:2px solid var(--primary);background:linear-gradient(135deg,#8b5cf6,#6c3483);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:0.72rem;font-weight:800;color:#fff;margin-left:-10px;">PS</div>
+          <div style="width:36px;height:36px;border-radius:50%;border:2px solid var(--primary);background:linear-gradient(135deg,#2980b9,#1a5276);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:0.72rem;font-weight:800;color:#fff;margin-left:-10px;">LK</div>
+        </div>
+        <span style="color:rgba(255,255,255,0.8);font-size:0.875rem;">50,000+ members already joined</span>
+      </div>
+      <div class="flex gap-sm" style="align-items:center;">
+        <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        <span style="color:rgba(255,255,255,0.8);font-size:0.875rem;">4.9/5 member satisfaction</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 2: PRICING PLANS
+     ============================================================ -->
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label"><i class="fas fa-tags"></i> Plans</span>
+      <h2 class="section-title">Choose Your <span>Plan</span></h2>
+      <p class="section-subtitle">Cancel or switch anytime. No lock-in contracts.</p>
+    </div>
+
+    <!-- Toggle -->
+    <div class="pricing-toggle-wrap reveal">
+      <span class="toggle-label">Monthly</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="billing-toggle" onchange="toggleBilling()">
+        <span class="toggle-track"></span>
+      </label>
+      <span class="toggle-label">Annual <span class="save-badge">Save 20%</span></span>
+    </div>
+
+    <!-- Cards -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-xl);align-items:start;" class="plans-grid">
+
+      <!-- Standard (Free) -->
+      <div class="pricing-card reveal delay-1">
+        <div class="pricing-plan">Standard</div>
+        <div class="pricing-price">
+          <span class="pricing-currency">$</span>
+          <span class="pricing-amount" id="std-price">0</span>
+          <span class="pricing-period"> / forever</span>
+        </div>
+        <ul class="pricing-features">
+          <li class="pricing-feature"><i class="fas fa-check"></i> Online ticket booking</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> Digital e-tickets</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> Standard hall access</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> Birthday discount (10%)</li>
+          <li class="pricing-feature disabled"><i class="fas fa-times"></i> Priority seat selection</li>
+          <li class="pricing-feature disabled"><i class="fas fa-times"></i> Member pricing</li>
+          <li class="pricing-feature disabled"><i class="fas fa-times"></i> VIP lounge access</li>
+          <li class="pricing-feature disabled"><i class="fas fa-times"></i> Premiere invitations</li>
+        </ul>
+        <a href="login.html" class="btn btn-outline-primary" style="width:100%;justify-content:center;">Sign Up Free</a>
+      </div>
+
+      <!-- Gold -->
+      <div class="pricing-card featured reveal delay-2" style="margin-top:-16px;">
+        <div class="pricing-badge">Most Popular</div>
+        <div class="pricing-plan">Gold</div>
+        <div class="pricing-price">
+          <span class="pricing-currency">$</span>
+          <span class="pricing-amount" id="gold-price">12</span>
+          <span class="pricing-period" id="gold-period"> / month</span>
+        </div>
+        <ul class="pricing-features">
+          <li class="pricing-feature"><i class="fas fa-check"></i> Everything in Standard</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> 20% off all tickets</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> Priority seat selection</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> 2 free tickets/month</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> 15% food &amp; drink discount</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> Premiere notifications</li>
+          <li class="pricing-feature disabled"><i class="fas fa-times"></i> VIP lounge access</li>
+          <li class="pricing-feature disabled"><i class="fas fa-times"></i> Platinum events</li>
+        </ul>
+        <a href="login.html" class="btn btn-gold" style="width:100%;justify-content:center;"><i class="fas fa-crown"></i> Join Gold</a>
+      </div>
+
+      <!-- Platinum -->
+      <div class="pricing-card reveal delay-3">
+        <div class="pricing-plan">Platinum</div>
+        <div class="pricing-price">
+          <span class="pricing-currency" style="color:var(--secondary);">$</span>
+          <span class="pricing-amount" id="plat-price" style="color:var(--secondary);">29</span>
+          <span class="pricing-period" id="plat-period"> / month</span>
+        </div>
+        <ul class="pricing-features">
+          <li class="pricing-feature"><i class="fas fa-check"></i> Everything in Gold</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> Unlimited free movies</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> VIP &amp; IMAX access</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> Private lounge &amp; butler</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> 25% food discount</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> 2 guest passes/month</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> Premiere red-carpet invites</li>
+          <li class="pricing-feature"><i class="fas fa-check"></i> Quarterly hamper gifts</li>
+        </ul>
+        <a href="login.html" class="btn btn-gold" style="width:100%;justify-content:center;"><i class="fas fa-gem"></i> Go Platinum</a>
+      </div>
+
+    </div>
+
+    <p class="reveal" style="text-align:center;color:var(--text-muted);font-size:0.85rem;margin-top:var(--space-xl);">
+      <i class="fas fa-shield-alt" style="color:var(--primary);"></i> All plans include a 30-day money-back guarantee. Cancel anytime, no questions asked.
+    </p>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 3: MEMBER PERKS
+     ============================================================ -->
+<section class="section bg-dark-alt" id="perks">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label"><i class="fas fa-gift"></i> Member Perks</span>
+      <h2 class="section-title">What Members <span>Actually Get</span></h2>
+      <p class="section-subtitle">Beyond the ticket savings, membership opens up a world of exclusive benefits.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-lg);">
+
+      <div class="perk-card reveal delay-1">
+        <div class="perk-icon"><i class="fas fa-bolt"></i></div>
+        <div>
+          <h4 style="color:var(--text-primary);margin-bottom:4px;">Skip the Queue</h4>
+          <p style="font-size:0.875rem;color:var(--text-muted);line-height:1.6;">Member priority lanes at every entry point. Walk straight in without waiting.</p>
+        </div>
+      </div>
+
+      <div class="perk-card reveal delay-2">
+        <div class="perk-icon"><i class="fas fa-ticket"></i></div>
+        <div>
+          <h4 style="color:var(--text-primary);margin-bottom:4px;">Free Monthly Tickets</h4>
+          <p style="font-size:0.875rem;color:var(--text-muted);line-height:1.6;">Gold gets 2, Platinum gets unlimited. Use them on any film, any hall, any time.</p>
+        </div>
+      </div>
+
+      <div class="perk-card reveal delay-3">
+        <div class="perk-icon"><i class="fas fa-cocktail"></i></div>
+        <div>
+          <h4 style="color:var(--text-primary);margin-bottom:4px;">Member Lounge</h4>
+          <p style="font-size:0.875rem;color:var(--text-muted);line-height:1.6;">Platinum exclusive. Pre-show cocktail lounge with complimentary welcome drinks.</p>
+        </div>
+      </div>
+
+      <div class="perk-card reveal delay-4">
+        <div class="perk-icon"><i class="fas fa-film"></i></div>
+        <div>
+          <h4 style="color:var(--text-primary);margin-bottom:4px;">Director's Cut Screenings</h4>
+          <p style="font-size:0.875rem;color:var(--text-muted);line-height:1.6;">Member-only extended cut screenings with optional filmmaker Q&amp;A sessions.</p>
+        </div>
+      </div>
+
+      <div class="perk-card reveal delay-1">
+        <div class="perk-icon"><i class="fas fa-coins"></i></div>
+        <div>
+          <h4 style="color:var(--text-primary);margin-bottom:4px;">CinePoints Rewards</h4>
+          <p style="font-size:0.875rem;color:var(--text-muted);line-height:1.6;">Earn points on every purchase — tickets, food, merchandise — and redeem for free rewards.</p>
+        </div>
+      </div>
+
+      <div class="perk-card reveal delay-2">
+        <div class="perk-icon"><i class="fas fa-box-open"></i></div>
+        <div>
+          <h4 style="color:var(--text-primary);margin-bottom:4px;">Quarterly Hamper</h4>
+          <p style="font-size:0.875rem;color:var(--text-muted);line-height:1.6;">Platinum members receive a curated cinema hamper every quarter — popcorn, merch, and surprises.</p>
+        </div>
+      </div>
+
+      <div class="perk-card reveal delay-3">
+        <div class="perk-icon"><i class="fas fa-star"></i></div>
+        <div>
+          <h4 style="color:var(--text-primary);margin-bottom:4px;">Early Access Booking</h4>
+          <p style="font-size:0.875rem;color:var(--text-muted);line-height:1.6;">Book premieres and special events 48 hours before the public — the best seats, every time.</p>
+        </div>
+      </div>
+
+      <div class="perk-card reveal delay-4">
+        <div class="perk-icon"><i class="fas fa-users"></i></div>
+        <div>
+          <h4 style="color:var(--text-primary);margin-bottom:4px;">Guest Passes</h4>
+          <p style="font-size:0.875rem;color:var(--text-muted);line-height:1.6;">Platinum gets 2 guest passes per month. Bring a friend for free, any hall, any show.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 4: COMPARISON TABLE
+     ============================================================ -->
+<section class="section" id="compare">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label"><i class="fas fa-table"></i> Side by Side</span>
+      <h2 class="section-title">Compare All <span>Plans</span></h2>
+    </div>
+
+    <div class="reveal" style="overflow-x:auto;border-radius:var(--radius-xl);border:1px solid var(--border-color);">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th style="width:40%;">Feature</th>
+            <th>Standard</th>
+            <th style="color:var(--primary);"><i class="fas fa-star" style="color:var(--secondary);margin-right:4px;"></i> Gold</th>
+            <th style="color:var(--secondary);"><i class="fas fa-gem" style="color:var(--secondary);margin-right:4px;"></i> Platinum</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Online Booking</td><td><i class="fas fa-check check-y"></i></td><td><i class="fas fa-check check-y"></i></td><td><i class="fas fa-check check-y"></i></td></tr>
+          <tr><td>Member Pricing</td><td><i class="fas fa-times check-n"></i></td><td><span class="check-p">20% off</span></td><td><span class="check-p">25% off</span></td></tr>
+          <tr><td>Free Monthly Tickets</td><td><i class="fas fa-times check-n"></i></td><td><span class="check-p">2 / month</span></td><td><span class="check-p">Unlimited</span></td></tr>
+          <tr><td>Priority Queue</td><td><i class="fas fa-times check-n"></i></td><td><i class="fas fa-check check-y"></i></td><td><i class="fas fa-check check-y"></i></td></tr>
+          <tr><td>Food Discount</td><td><i class="fas fa-times check-n"></i></td><td><span class="check-p">15%</span></td><td><span class="check-p">25%</span></td></tr>
+          <tr><td>VIP Hall Access</td><td><i class="fas fa-times check-n"></i></td><td><i class="fas fa-times check-n"></i></td><td><i class="fas fa-check check-y"></i></td></tr>
+          <tr><td>Member Lounge</td><td><i class="fas fa-times check-n"></i></td><td><i class="fas fa-times check-n"></i></td><td><i class="fas fa-check check-y"></i></td></tr>
+          <tr><td>Guest Passes</td><td><i class="fas fa-times check-n"></i></td><td><i class="fas fa-times check-n"></i></td><td><span class="check-p">2 / month</span></td></tr>
+          <tr><td>Premiere Invitations</td><td><i class="fas fa-times check-n"></i></td><td><i class="fas fa-check check-y"></i></td><td><i class="fas fa-check check-y"></i></td></tr>
+          <tr><td>CinePoints Multiplier</td><td><span class="check-p">1×</span></td><td><span class="check-p">2×</span></td><td><span class="check-p">4×</span></td></tr>
+          <tr><td>Quarterly Hamper</td><td><i class="fas fa-times check-n"></i></td><td><i class="fas fa-times check-n"></i></td><td><i class="fas fa-check check-y"></i></td></tr>
+          <tr><td>Early Access Booking</td><td><i class="fas fa-times check-n"></i></td><td><span class="check-p">24h early</span></td><td><span class="check-p">48h early</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 5: MEMBER TESTIMONIALS
+     ============================================================ -->
+<section class="section bg-dark-alt" id="member-stories">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label"><i class="fas fa-comments"></i> Stories</span>
+      <h2 class="section-title">What Members <span>Say</span></h2>
+    </div>
+
+    <div class="grid-3">
+
+      <div class="testimonial-card reveal delay-1">
+        <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        <p class="testimonial-text">"Gold membership pays for itself in the first visit. I go twice a week — the savings are real and the priority queue alone is worth it."</p>
+        <div class="testimonial-author">
+          <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" alt="Tom Raines" class="testimonial-avatar">
+          <div><div class="testimonial-name">Tom Raines</div><div class="testimonial-role">Gold Member since 2021</div></div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal delay-2">
+        <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        <p class="testimonial-text">"The Platinum lounge is incredible. I arrive early just to relax there. The hampers are a lovely touch — it feels like they genuinely value you as a member."</p>
+        <div class="testimonial-author">
+          <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80" alt="Priya Sharma" class="testimonial-avatar">
+          <div><div class="testimonial-name">Priya Sharma</div><div class="testimonial-role">Platinum Member since 2022</div></div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal delay-3">
+        <div class="testimonial-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        <p class="testimonial-text">"I upgraded from Standard to Gold last year and I genuinely can't believe I waited so long. The free monthly tickets alone cover the subscription three times over."</p>
+        <div class="testimonial-author">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" alt="Leon Kowalski" class="testimonial-avatar">
+          <div><div class="testimonial-name">Leon Kowalski</div><div class="testimonial-role">Gold Member since 2023</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 6: FAQ + CTA
+     ============================================================ -->
+<section class="section" id="membership-faq">
+  <div class="container">
+
+    <div class="grid-2" style="gap:var(--space-4xl);align-items:start;">
+
+      <div>
+        <span class="section-label reveal"><i class="fas fa-question-circle"></i> FAQ</span>
+        <h2 class="section-title reveal">Common <span>Questions</span></h2>
+
+        <div class="faq-group" style="margin-top:var(--space-2xl);">
+
+          <div class="faq-item reveal">
+            <div class="faq-question">
+              <span class="faq-q-text">Can I cancel my membership at any time?</span>
+              <div class="faq-icon"><i class="fas fa-plus"></i></div>
+            </div>
+            <div class="faq-answer"><p>Yes. Cancel anytime from your account dashboard. Your benefits continue until the end of the billing period. No cancellation fees.</p></div>
+          </div>
+
+          <div class="faq-item reveal delay-1">
+            <div class="faq-question">
+              <span class="faq-q-text">Can I use my membership for group bookings?</span>
+              <div class="faq-icon"><i class="fas fa-plus"></i></div>
+            </div>
+            <div class="faq-answer"><p>Member pricing and discounts apply to your own tickets only. Guest passes (Platinum only) can be used to bring two people for free per month.</p></div>
+          </div>
+
+          <div class="faq-item reveal delay-2">
+            <div class="faq-question">
+              <span class="faq-q-text">How do CinePoints work?</span>
+              <div class="faq-icon"><i class="fas fa-plus"></i></div>
+            </div>
+            <div class="faq-answer"><p>Earn 1 point per $1 spent (more with higher tiers). Redeem at checkout: 100 points = $1 off. Points never expire as long as your account is active.</p></div>
+          </div>
+
+          <div class="faq-item reveal delay-3">
+            <div class="faq-question">
+              <span class="faq-q-text">Can I upgrade or downgrade my plan mid-cycle?</span>
+              <div class="faq-icon"><i class="fas fa-plus"></i></div>
+            </div>
+            <div class="faq-answer"><p>Upgrades take effect immediately with a prorated charge. Downgrades take effect at the end of your current billing cycle.</p></div>
+          </div>
+
+          <div class="faq-item reveal delay-4">
+            <div class="faq-question">
+              <span class="faq-q-text">Is there a family or group membership plan?</span>
+              <div class="faq-icon"><i class="fas fa-plus"></i></div>
+            </div>
+            <div class="faq-answer"><p>Family plans are coming in 2027. For now, each person in your family can hold their own account. Contact us for group corporate packages.</p></div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="reveal-right">
+        <div style="background:var(--gradient-primary);border-radius:var(--radius-2xl);padding:var(--space-3xl);position:relative;overflow:hidden;">
+          <div style="position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,0.08);"></div>
+          <div style="position:absolute;bottom:-30px;left:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.05);"></div>
+          <div style="position:relative;z-index:2;">
+            <div style="font-size:2rem;margin-bottom:var(--space-lg);color:var(--primary);"><i class="fas fa-film"></i></div>
+            <h3 style="color:#fff;font-size:1.5rem;margin-bottom:var(--space-md);">Start Your Free Membership Today</h3>
+            <p style="color:rgba(255,255,255,0.8);font-size:0.9rem;line-height:1.8;margin-bottom:var(--space-xl);">
+              Create a free Standard account in under 60 seconds. No credit card needed. Upgrade whenever you're ready.
+            </p>
+            <ul style="display:flex;flex-direction:column;gap:var(--space-sm);margin-bottom:var(--space-xl);">
+              <li style="display:flex;gap:var(--space-sm);align-items:center;font-size:0.9rem;color:rgba(255,255,255,0.9);"><i class="fas fa-check" style="color:var(--accent);"></i> No credit card for free plan</li>
+              <li style="display:flex;gap:var(--space-sm);align-items:center;font-size:0.9rem;color:rgba(255,255,255,0.9);"><i class="fas fa-check" style="color:var(--accent);"></i> 30-day money back on paid plans</li>
+              <li style="display:flex;gap:var(--space-sm);align-items:center;font-size:0.9rem;color:rgba(255,255,255,0.9);"><i class="fas fa-check" style="color:var(--accent);"></i> Cancel anytime, no fees</li>
+            </ul>
+            <a href="login.html" class="btn btn-gold btn-lg" style="width:100%;justify-content:center;"><i class="fas fa-id-card"></i> Create Free Account</a>
+            <p style="color:rgba(255,255,255,0.6);font-size:0.8rem;text-align:center;margin-top:var(--space-md);">Already a member? <a href="login.html" style="color:var(--accent);">Log in here</a></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo"><div class="logo-icon">🎬</div><div class="logo-text"><span class="logo-name">CINE<span>MAX</span></span><span class="logo-tagline">Premium Cinemas</span></div></a>
+        <p class="footer-desc">Your ultimate cinematic destination. Experience blockbusters, indie gems, and special screenings in state-of-the-art halls.</p>
+        <div class="social-links">
+          <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="social-link" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+          <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-link" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+          <a href="#" class="social-link" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+      <div class="footer-col"><h4 class="footer-col-title">Quick Links</h4><ul class="footer-links"><li><a href="index.html" class="footer-link">Home</a></li><li><a href="about.html" class="footer-link">About Us</a></li><li><a href="services.html" class="footer-link">Our Services</a></li><li><a href="movies.html" class="footer-link">Now Showing</a></li><li><a href="membership.html" class="footer-link">Membership</a></li><li><a href="contact.html" class="footer-link">Contact Us</a></li></ul></div>
+      <div class="footer-col"><h4 class="footer-col-title">Our Services</h4><ul class="footer-links"><li><a href="services.html" class="footer-link">IMAX Experience</a></li><li><a href="services.html" class="footer-link">4DX Screenings</a></li><li><a href="services.html" class="footer-link">VIP Lounges</a></li><li><a href="services.html" class="footer-link">Private Screenings</a></li><li><a href="services.html" class="footer-link">Online Booking</a></li><li><a href="services.html" class="footer-link">Gift Cards</a></li></ul></div>
+      <div class="footer-col">
+        <h4 class="footer-col-title">Contact Us</h4>
+        <div class="footer-contact-items">
+          <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fas fa-map-marker-alt"></i></div><div class="footer-contact-text"><span>Location</span><p>42 Cinema Boulevard, Downtown District</p></div></div>
+          <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fas fa-phone"></i></div><div class="footer-contact-text"><span>Phone</span><a href="tel:+18005246369">+1 (800) 524-CINE</a></div></div>
+          <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fas fa-envelope"></i></div><div class="footer-contact-text"><span>Email</span><a href="mailto:hello@cinemax.com">hello@cinemax.com</a></div></div>
+        </div>
+        <h4 class="footer-col-title" style="margin-top:1.5rem;">Newsletter</h4>
+        <form class="newsletter-form" onsubmit="return false;"><input type="email" class="newsletter-input" placeholder="Your email address" aria-label="Email for newsletter"><button type="submit" class="newsletter-btn" aria-label="Subscribe"><i class="fas fa-paper-plane"></i></button></form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copyright">&copy; 2026 <span>CineMax</span>. All Rights Reserved.</p>
+      <div class="footer-legal"><a href="#">Privacy Policy</a><a href="#">Terms &amp; Conditions</a><a href="#">Cookie Policy</a><a href="#">Accessibility</a></div>
+    </div>
+  </div>
+</footer>
+
+<button class="back-to-top" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+<script src="assets/js/main.js"></script>
+<script>
+  const prices = {
+    monthly:  { gold: 12, plat: 29 },
+    annual:   { gold: 115, plat: 278 }
+  };
+  function toggleBilling() {
+    const isAnnual = document.getElementById('billing-toggle').checked;
+    const p = isAnnual ? prices.annual : prices.monthly;
+    const period = isAnnual ? ' / year' : ' / month';
+    document.getElementById('gold-price').textContent = p.gold;
+    document.getElementById('gold-period').textContent = period;
+    document.getElementById('plat-price').textContent = p.plat;
+    document.getElementById('plat-period').textContent = period;
+  }
+</script>
+</body>
+</html>

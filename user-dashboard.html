@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Dashboard | CineMax</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow-x: hidden; }
+    body { font-family: var(--font-body); background: var(--bg-primary); color: var(--text-primary); transition: background .4s, color .4s; }
+
+    /* ── Layout ── */
+    .dash-layout { display: flex; min-height: 100vh; width: 100%; max-width: 100vw; overflow-x: hidden; }
+
+    /* ════════════════════════════
+       SIDEBAR
+    ════════════════════════════ */
+    .sidebar {
+      width: 260px;
+      min-height: 100vh;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 200;
+      transition: transform .3s ease, width .3s ease;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .rtl .sidebar { left: auto; right: 0; border-right: none; border-left: 1px solid var(--border-color); }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 24px 20px;
+      text-decoration: none;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+    .sidebar-logo-icon {
+      width: 40px; height: 40px;
+      background: var(--gradient-primary);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 1rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(229,9,20,0.35);
+    }
+    .sidebar-logo-text .name { font-family: var(--font-display); font-size: 1.1rem; font-weight: 800; color: var(--text-primary); letter-spacing: 1px; }
+    .sidebar-logo-text .name span { color: var(--primary); }
+    .sidebar-logo-text .sub { font-size: 0.6rem; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; }
+
+    /* Nav */
+    .sidebar-nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+
+    .nav-section-label {
+      font-size: 0.62rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--text-muted);
+      padding: 10px 10px 4px; display: block;
+    }
+
+    .sidebar-link {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.875rem; font-weight: 500;
+      transition: all .2s;
+      position: relative;
+      cursor: pointer;
+      border: none; background: none; width: 100%; text-align: left;
+    }
+    .sidebar-link i.icon { width: 18px; text-align: center; font-size: 0.9rem; color: var(--text-muted); transition: color .2s; }
+    .sidebar-link:hover { background: var(--bg-glass); color: var(--text-primary); }
+    .sidebar-link:hover i.icon { color: var(--primary); }
+    .sidebar-link.active { background: rgba(229,9,20,0.1); color: var(--primary); font-weight: 600; }
+    .sidebar-link.active i.icon { color: var(--primary); }
+    .sidebar-link.active::before {
+      content: ''; position: absolute;
+      left: 0; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 60%; background: var(--primary);
+      border-radius: 0 3px 3px 0;
+    }
+    .rtl .sidebar-link.active::before { left: auto; right: 0; border-radius: 3px 0 0 3px; }
+
+    .nav-badge {
+      margin-left: auto; font-size: 0.65rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 20px;
+      background: var(--gradient-primary); color: #fff;
+    }
+
+    /* Sidebar footer */
+    .sidebar-footer { padding: 12px; border-top: 1px solid var(--border-color); }
+    .sidebar-logout {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px; border-radius: 10px;
+      color: var(--text-muted); font-size: 0.875rem; font-weight: 500;
+      cursor: pointer; transition: all .2s;
+      border: none; background: none; width: 100%; text-align: left;
+    }
+    .sidebar-logout:hover { background: rgba(229,9,20,0.08); color: var(--primary); }
+
+    /* Overlay for mobile */
+    .sidebar-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 199;
+      backdrop-filter: blur(2px);
+    }
+    .sidebar-overlay.show { display: block; }
+
+    /* ════════════════════════════
+       MAIN CONTENT
+    ════════════════════════════ */
+    .dash-main {
+      margin-left: 260px;
+      width: calc(100% - 260px);
+      max-width: calc(100% - 260px);
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: margin-left .3s, width .3s, max-width .3s;
+    }
+    .rtl .dash-main { margin-left: 0; margin-right: 260px; }
+
+    /* ── Topbar ── */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      height: 68px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      display: flex; align-items: center;
+      padding: 0 28px;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .topbar-toggle {
+      display: none;
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--bg-glass); border: 1px solid var(--border-color);
+      color: var(--text-secondary); font-size: 0.9rem;
+      cursor: pointer; align-items: center; justify-content: center;
+    }
+
+    .topbar-title { font-weight: 700; font-size: 1rem; color: var(--text-primary); flex: 1; }
+
+    .topbar-controls { display: flex; align-items: center; gap: 10px; }
+
+    .tb-btn {
+      width: 36px; height: 36px; border-radius: 8px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-glass); color: var(--text-secondary);
+      font-size: 0.85rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .tb-btn:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .notif-btn { position: relative; }
+    .notif-dot {
+      position: absolute; top: 6px; right: 6px;
+      width: 8px; height: 8px; background: var(--primary);
+      border-radius: 50%; border: 2px solid var(--bg-secondary);
+    }
+
+    /* Profile chip */
+    .profile-chip {
+      display: flex; align-items: center; gap: 10px;
+      padding: 6px 12px 6px 6px;
+      background: var(--bg-glass);
+      border: 1.5px solid var(--border-color);
+      border-radius: 24px; cursor: pointer; transition: all .2s;
+    }
+    .profile-chip:hover { border-color: var(--primary); }
+    .profile-chip img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+    .profile-chip-name { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); }
+    .profile-chip-role { font-size: 0.68rem; color: var(--text-muted); }
+
+    /* ── Page content ── */
+    .dash-content { padding: 28px; flex: 1; min-width: 0; width: 100%; }
+
+    /* Welcome banner */
+    .welcome-banner {
+      background: var(--gradient-primary);
+      border-radius: 16px;
+      padding: 24px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+      position: relative; overflow: hidden;
+    }
+    .welcome-banner::after {
+      content: '';
+      position: absolute; right: -30px; top: -30px;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+    }
+    .welcome-text h2 { color: #fff; font-size: 1.3rem; margin-bottom: 4px; }
+    .welcome-text p { color: rgba(255,255,255,0.75); font-size: 0.85rem; }
+    .welcome-action { position: relative; z-index: 2; }
+
+    /* ── Stat cards ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex; align-items: flex-start;
+      gap: 14px;
+      transition: all .2s;
+      min-width: 0;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--border-hover); }
+
+    .stat-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; flex-shrink: 0;
+    }
+    .stat-info { flex: 1; min-width: 0; }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-value { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; color: var(--text-primary); line-height: 1; margin-bottom: 6px; }
+    .stat-change { font-size: 0.72rem; display: flex; align-items: center; gap: 4px; }
+    .stat-change.up { color: #10b981; }
+    .stat-change.down { color: #ef4444; }
+    .stat-change.neutral { color: var(--text-muted); }
+
+    /* ── Charts row ── */
+    .charts-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .chart-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
+    }
+    .chart-title { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); }
+    .chart-subtitle { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+    .chart-filter {
+      display: flex; gap: 4px;
+    }
+    .cf-btn {
+      padding: 4px 10px; font-size: 0.72rem; font-weight: 600;
+      border-radius: 6px; border: 1px solid var(--border-color);
+      background: transparent; color: var(--text-muted); cursor: pointer;
+      transition: all .2s;
+    }
+    .cf-btn.active, .cf-btn:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .chart-wrap { position: relative; width: 100%; height: 200px; }
+    .chart-wrap-sm { height: 180px; }
+
+    /* ── Second charts row ── */
+    .charts-row2 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .user-bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    /* ── Table card ── */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      min-width: 0;
+    }
+
+    .table-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap; gap: 10px;
+    }
+
+    .table-search {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg-glass);
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px; padding: 7px 12px;
+    }
+    .table-search input {
+      background: none; border: none; outline: none;
+      color: var(--text-primary); font-size: 0.82rem; width: 180px;
+    }
+    .table-search input::placeholder { color: var(--text-muted); }
+    .table-search i { color: var(--text-muted); font-size: 0.8rem; }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: var(--bg-elevated); }
+    th {
+      padding: 12px 16px; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: .5px; text-transform: uppercase;
+      color: var(--text-muted); text-align: left; white-space: nowrap;
+    }
+    td { padding: 13px 16px; font-size: 0.85rem; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-glass); }
+
+    .pill {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 20px; font-size: 0.7rem; font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-green { background: rgba(16,185,129,.15); color: #10b981; }
+    .pill-blue  { background: rgba(59,130,246,.15);  color: #3b82f6; }
+    .pill-red   { background: rgba(229,9,20,.12);    color: var(--primary); }
+    .pill-gold  { background: rgba(245,166,35,.15);  color: var(--secondary); }
+    .pill-gray  { background: var(--bg-elevated);    color: var(--text-muted); }
+
+    /* Upcoming screenings */
+    .upcoming-list { display: flex; flex-direction: column; gap: 0; }
+    .upcoming-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-color);
+      transition: background .15s;
+    }
+    .upcoming-item:last-child { border-bottom: none; }
+    .upcoming-item:hover { background: var(--bg-glass); }
+    .upcoming-date {
+      width: 46px; text-align: center; flex-shrink: 0;
+    }
+    .upcoming-date .day { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; color: var(--primary); line-height: 1; }
+    .upcoming-date .mon { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+    .upcoming-poster { width: 36px; height: 50px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+    .upcoming-info { flex: 1; min-width: 0; }
+    .upcoming-title { font-weight: 600; font-size: 0.875rem; color: var(--text-primary); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .upcoming-meta { font-size: 0.72rem; color: var(--text-muted); }
+    .upcoming-time { font-size: 0.8rem; font-weight: 600; color: var(--secondary); white-space: nowrap; }
+
+    /* Points card */
+    .points-card {
+      background: var(--gradient-primary);
+      border-radius: 14px;
+      padding: 20px;
+      position: relative; overflow: hidden;
+    }
+    .points-card::before {
+      content: ''; position: absolute;
+      right: -20px; bottom: -20px;
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+    }
+    .points-card h3 { color: rgba(255,255,255,0.8); font-size: 0.8rem; margin-bottom: 8px; }
+    .points-value { font-family: var(--font-display); font-size: 2.4rem; font-weight: 800; color: #fff; line-height: 1; margin-bottom: 6px; }
+    .points-sub { font-size: 0.75rem; color: rgba(255,255,255,0.65); margin-bottom: 16px; }
+    .points-bar { background: rgba(255,255,255,0.2); border-radius: 4px; height: 6px; margin-bottom: 6px; }
+    .points-bar-fill { height: 100%; border-radius: 4px; background: #fff; }
+    .points-bar-label { display: flex; justify-content: space-between; font-size: 0.68rem; color: rgba(255,255,255,0.65); }
+
+    /* ── Responsive ── */
+    @media(max-width:1200px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .user-bottom-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media(max-width:1024px) {
+      .charts-row { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { transform: translateX(-100%); }
+      .rtl .sidebar { transform: translateX(100%); }
+      .sidebar.open { transform: translateX(0); }
+      .dash-main { margin-left: 0 !important; margin-right: 0 !important; width: 100% !important; max-width: 100% !important; }
+      .topbar-toggle { display: flex; }
+    }
+    @media(max-width:768px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-row2 { grid-template-columns: minmax(0, 1fr); }
+      .dash-content { padding: 20px 16px; }
+      .welcome-banner { flex-direction: column; gap: 14px; align-items: flex-start; }
+      .topbar { padding: 0 16px; }
+    }
+    @media(max-width:480px) {
+      .stats-grid { grid-template-columns: minmax(0, 1fr); }
+      .profile-chip-name, .profile-chip-role { display: none; }
+      .welcome-text h2 { font-size: 1.15rem; }
+      .stat-card { padding: 16px; }
+    }
+    @media(max-width:360px) {
+      .dash-content { padding: 14px 10px; }
+      .topbar { padding: 0 10px; gap: 8px; }
+      .topbar-title { font-size: 0.88rem; }
+      .tb-btn { width: 32px; height: 32px; font-size: 0.75rem; }
+      .topbar-toggle { width: 32px; height: 32px; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="dash-layout">
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Logo -->
+    <a href="index.html" class="sidebar-logo">
+      <div class="sidebar-logo-icon"><i class="fas fa-film"></i></div>
+      <div class="sidebar-logo-text">
+        <div class="name">CINE<span>MAX</span></div>
+        <div class="sub">Premium Cinemas</div>
+      </div>
+    </a>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Main</span>
+
+      <a href="user-dashboard.html" class="sidebar-link active">
+        <i class="fas fa-gauge icon"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="movies.html" class="sidebar-link">
+        <i class="fas fa-film icon"></i>
+        <span>Browse Movies</span>
+      </a>
+      <a href="#" class="sidebar-link" onclick="showSection('bookings')">
+        <i class="fas fa-ticket icon"></i>
+        <span>My Bookings</span>
+        <span class="nav-badge">3</span>
+      </a>
+
+      <span class="nav-section-label">Account</span>
+
+      <a href="#" class="sidebar-link" onclick="showSection('profile')">
+        <i class="fas fa-user icon"></i>
+        <span>My Profile</span>
+      </a>
+      <a href="membership.html" class="sidebar-link">
+        <i class="fas fa-crown icon"></i>
+        <span>Membership</span>
+      </a>
+      <a href="#" class="sidebar-link">
+        <i class="fas fa-coins icon"></i>
+        <span>CinePoints</span>
+      </a>
+
+      <span class="nav-section-label">Support</span>
+
+      <a href="contact.html" class="sidebar-link">
+        <i class="fas fa-headset icon"></i>
+        <span>Help &amp; Support</span>
+      </a>
+      <a href="#" class="sidebar-link">
+        <i class="fas fa-gear icon"></i>
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <!-- Logout -->
+    <div class="sidebar-footer">
+      <button class="sidebar-logout" onclick="window.location='login.html'">
+        <i class="fas fa-right-from-bracket" style="width:18px;text-align:center;color:var(--primary);"></i>
+        <span>Log Out</span>
+      </button>
+    </div>
+
+  </aside>
+
+  <!-- Overlay -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <div class="dash-main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="topbar-toggle" onclick="openSidebar()" aria-label="Open sidebar">
+        <i class="fas fa-bars"></i>
+      </button>
+      <span class="topbar-title" id="page-title">Dashboard Overview</span>
+      <div class="topbar-controls">
+        <button class="tb-btn notif-btn" title="Notifications" aria-label="Notifications">
+          <i class="fas fa-bell"></i>
+          <span class="notif-dot"></span>
+        </button>
+        <button class="tb-btn" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">
+          <i class="fas fa-sun"></i>
+        </button>
+        <button class="tb-btn" data-direction-toggle title="Toggle RTL/LTR" aria-label="Toggle direction">
+          <i class="fas fa-exchange-alt"></i>
+        </button>
+        <div class="profile-chip">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="John Smith">
+          <div>
+            <div class="profile-chip-name">John Smith</div>
+            <div class="profile-chip-role">Gold Member</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="dash-content" id="dash-content">
+
+      <!-- Welcome -->
+      <div class="welcome-banner">
+        <div class="welcome-text">
+          <h2>Good evening, John <i class="fas fa-hand" style="color:rgba(255,255,255,0.8);font-size:1rem;"></i></h2>
+          <p>You have 3 upcoming bookings. Your Gold membership is active.</p>
+        </div>
+        <div class="welcome-action">
+          <a href="movies.html" class="btn btn-gold btn-sm" style="display:inline-flex;"><i class="fas fa-ticket"></i> Book Now</a>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(229,9,20,.12);color:var(--primary);"><i class="fas fa-ticket"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Total Bookings</div>
+            <div class="stat-value" data-counter="47">0</div>
+            <div class="stat-change up"><i class="fas fa-arrow-trend-up"></i> +12% this month</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(245,166,35,.12);color:var(--secondary);"><i class="fas fa-coins"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">CinePoints Balance</div>
+            <div class="stat-value" data-counter="2340">0</div>
+            <div class="stat-change up"><i class="fas fa-arrow-trend-up"></i> +180 this week</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(99,102,241,.12);color:#6366f1;"><i class="fas fa-film"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Movies Watched</div>
+            <div class="stat-value" data-counter="31">0</div>
+            <div class="stat-change neutral"><i class="fas fa-minus"></i> Same as last month</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(16,185,129,.12);color:#10b981;"><i class="fas fa-piggy-bank"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Total Savings</div>
+            <div class="stat-value">$<span data-counter="186">0</span></div>
+            <div class="stat-change up"><i class="fas fa-arrow-trend-up"></i> +$24 this month</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts row 1 -->
+      <div class="charts-row">
+
+        <!-- Booking Activity Line Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Booking Activity</div>
+              <div class="chart-subtitle">Monthly bookings over the year</div>
+            </div>
+            <div class="chart-filter">
+              <button class="cf-btn active">2026</button>
+              <button class="cf-btn">2025</button>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="bookingLineChart" height="200"></canvas></div>
+        </div>
+
+        <!-- Genre Pie Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Favourite Genres</div>
+              <div class="chart-subtitle">By tickets booked</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="genrePieChart" height="200"></canvas></div>
+        </div>
+
+      </div>
+
+      <!-- Charts row 2 -->
+      <div class="charts-row2">
+
+        <!-- Spend Bar Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Monthly Spend</div>
+              <div class="chart-subtitle">Tickets + food ($)</div>
+            </div>
+          </div>
+          <div class="chart-wrap chart-wrap-sm"><canvas id="spendBarChart" height="180"></canvas></div>
+        </div>
+
+        <!-- CinePoints Doughnut -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">CinePoints</div>
+              <div class="chart-subtitle">Earned vs redeemed</div>
+            </div>
+          </div>
+          <div class="chart-wrap chart-wrap-sm"><canvas id="pointsDoughnut" height="180"></canvas></div>
+        </div>
+
+        <!-- Membership Points Card -->
+        <div class="chart-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div class="chart-header" style="margin-bottom:0;">
+            <div>
+              <div class="chart-title">Membership Status</div>
+              <div class="chart-subtitle">Gold tier</div>
+            </div>
+            <span class="pill pill-gold"><i class="fas fa-crown" style="margin-right:4px;"></i>Gold</span>
+          </div>
+          <div style="margin-top:16px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:8px;">
+              <span style="color:var(--text-muted);">Progress to Platinum</span>
+              <span style="color:var(--secondary);font-weight:700;">68%</span>
+            </div>
+            <div style="background:var(--border-color);border-radius:4px;height:8px;overflow:hidden;">
+              <div style="width:68%;height:100%;background:var(--gradient-gold);border-radius:4px;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-muted);margin-top:4px;">
+              <span>2,340 pts</span><span>3,500 pts needed</span>
+            </div>
+            <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div style="background:var(--bg-glass);border-radius:8px;padding:10px;text-align:center;">
+                <div style="font-size:1.2rem;font-weight:800;color:var(--primary);">2</div>
+                <div style="font-size:0.68rem;color:var(--text-muted);">Free tickets left</div>
+              </div>
+              <div style="background:var(--bg-glass);border-radius:8px;padding:10px;text-align:center;">
+                <div style="font-size:1.2rem;font-weight:800;color:#10b981;">20%</div>
+                <div style="font-size:0.68rem;color:var(--text-muted);">Ticket discount</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom row: Table + Upcoming -->
+      <div class="user-bottom-grid">
+
+        <!-- Booking History Table -->
+        <div class="table-card">
+          <div class="table-header">
+            <div>
+              <div style="font-weight:700;font-size:0.95rem;color:var(--text-primary);">Booking History</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">Your recent tickets</div>
+            </div>
+            <div class="table-search">
+              <i class="fas fa-magnifying-glass"></i>
+              <input type="text" placeholder="Search bookings…" id="booking-search" oninput="filterTable(this.value)">
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table id="booking-table">
+              <thead>
+                <tr>
+                  <th>Movie</th>
+                  <th>Date</th>
+                  <th>Hall</th>
+                  <th>Seats</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="td-movie"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMXH6o6CfhuUHEhtPuo92qEQFwBhjnB_yqpgRbezzmesYfIt0gIi00K47_&s=10" class="td-poster" alt="Starfield"><div><div class="td-movie-title">Starfield Odyssey</div><div class="td-movie-genre">Sci-Fi</div></div></div></td>
+                  <td>Nov 24, 2026</td><td>IMAX Hall 1</td><td>2</td><td>$38</td>
+                  <td><span class="pill pill-green">Confirmed</span></td>
+                </tr>
+                <tr>
+                  <td><div class="td-movie"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU8uR6pHTRWNfmB5s_ZfM40dh7eliocAGYMKB3XDYLkVbdTXO0BMmBjAA&s=10" class="td-poster" alt="Neon"><div><div class="td-movie-title">Neon Horizon</div><div class="td-movie-genre">Thriller</div></div></div></td>
+                  <td>Nov 18, 2026</td><td>4DX Hall 2</td><td>2</td><td>$44</td>
+                  <td><span class="pill pill-green">Confirmed</span></td>
+                </tr>
+                <tr>
+                  <td><div class="td-movie"><img src="https://i.ytimg.com/vi/wEXj0NMC4Ok/maxresdefault.jpg" class="td-poster" alt="Last Reel"><div><div class="td-movie-title">The Last Reel</div><div class="td-movie-genre">Drama</div></div></div></td>
+                  <td>Nov 10, 2026</td><td>VIP Hall 3</td><td>1</td><td>$35</td>
+                  <td><span class="pill pill-green">Confirmed</span></td>
+                </tr>
+                <tr>
+                  <td><div class="td-movie"><img src="https://i.ytimg.com/vi/wTg_qgUZ9F8/maxresdefault.jpg" class="td-poster" alt="Midnight"><div><div class="td-movie-title">Midnight Carnival</div><div class="td-movie-genre">Fantasy</div></div></div></td>
+                  <td>Oct 29, 2026</td><td>STD Hall 6</td><td>3</td><td>$36</td>
+                  <td><span class="pill pill-gold">Pending</span></td>
+                </tr>
+                <tr>
+                  <td><div class="td-movie"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZVSXJuVtex8RInyL_FdEIA8f9hBpjCkCbKh5hX6pp1gLn5cxcoEaRFHAV&s=10" class="td-poster" alt="Iron"><div><div class="td-movie-title">Iron Dynasty</div><div class="td-movie-genre">Action</div></div></div></td>
+                  <td>Oct 15, 2026</td><td>IMAX Hall 1</td><td>2</td><td>$38</td>
+                  <td><span class="pill pill-red">Cancelled</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Upcoming Screenings -->
+        <div class="table-card">
+          <div class="table-header">
+            <div>
+              <div style="font-weight:700;font-size:0.95rem;color:var(--text-primary);">Upcoming Screenings</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">Your next 3 booked shows</div>
+            </div>
+          </div>
+          <div class="upcoming-list">
+            <div class="upcoming-item">
+              <div class="upcoming-date"><div class="day">28</div><div class="mon">Nov</div></div>
+              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMXH6o6CfhuUHEhtPuo92qEQFwBhjnB_yqpgRbezzmesYfIt0gIi00K47_&s=10" class="upcoming-poster" alt="">
+              <div class="upcoming-info">
+                <div class="upcoming-title">Starfield Odyssey</div>
+                <div class="upcoming-meta">IMAX Hall 1 • 2 seats</div>
+              </div>
+              <div class="upcoming-time">8:30 PM</div>
+            </div>
+            <div class="upcoming-item">
+              <div class="upcoming-date"><div class="day">02</div><div class="mon">Dec</div></div>
+              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU8uR6pHTRWNfmB5s_ZfM40dh7eliocAGYMKB3XDYLkVbdTXO0BMmBjAA&s=10" class="upcoming-poster" alt="">
+              <div class="upcoming-info">
+                <div class="upcoming-title">Neon Horizon</div>
+                <div class="upcoming-meta">4DX Hall 2 • 2 seats</div>
+              </div>
+              <div class="upcoming-time">9:15 PM</div>
+            </div>
+            <div class="upcoming-item">
+              <div class="upcoming-date"><div class="day">10</div><div class="mon">Dec</div></div>
+              <img src="https://i.ytimg.com/vi/wEXj0NMC4Ok/maxresdefault.jpg" class="upcoming-poster" alt="">
+              <div class="upcoming-info">
+                <div class="upcoming-title">The Last Reel</div>
+                <div class="upcoming-meta">VIP Hall 3 • 1 seat</div>
+              </div>
+              <div class="upcoming-time">7:00 PM</div>
+            </div>
+          </div>
+          <div style="padding:14px 20px;border-top:1px solid var(--border-color);">
+            <a href="movies.html" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;"><i class="fas fa-plus"></i> Book Another Movie</a>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="dash-toast" style="display:none;position:fixed;bottom:24px;right:24px;z-index:999;min-width:260px;padding:14px 18px;background:var(--bg-secondary);border:1px solid var(--border-color);border-left:4px solid var(--primary);border-radius:14px;box-shadow:var(--shadow-xl);display:flex;align-items:center;gap:12px;transform:translateY(60px);opacity:0;transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);">
+  <i class="fas fa-check-circle" style="color:#10b981;font-size:1rem;flex-shrink:0;"></i>
+  <p style="font-size:0.85rem;color:var(--text-primary);">Logged out successfully.</p>
+</div>
+
+<script src="assets/js/main.js"></script>
+<script>
+/* ── Sidebar toggle ── */
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebar-overlay').classList.add('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('show');
+}
+
+/* ── Active link ── */
+document.querySelectorAll('.sidebar-link').forEach(function(l) {
+  l.addEventListener('click', function() {
+    document.querySelectorAll('.sidebar-link').forEach(function(x){ x.classList.remove('active'); });
+    l.classList.add('active');
+  });
+});
+
+/* ── Table search ── */
+function filterTable(q) {
+  var rows = document.querySelectorAll('#booking-table tbody tr');
+  rows.forEach(function(r) {
+    r.style.display = r.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+/* ── Chart.js: colour helpers ── */
+function isDark() { return document.documentElement.getAttribute('data-theme') !== 'light'; }
+function gc(op) { return isDark() ? 'rgba(255,255,255,'+op+')' : 'rgba(10,10,15,'+op+')'; }
+
+/* Shared defaults */
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.plugins.legend.labels.color = gc(0.7);
+
+/* 1. Booking Line Chart */
+var lineCtx = document.getElementById('bookingLineChart').getContext('2d');
+var lineGrad = lineCtx.createLinearGradient(0,0,0,220);
+lineGrad.addColorStop(0,'rgba(229,9,20,0.25)');
+lineGrad.addColorStop(1,'rgba(229,9,20,0)');
+
+var bookingChart = new Chart(lineCtx, {
+  type: 'line',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets: [{
+      label: 'Bookings',
+      data: [2,3,2,4,5,3,6,5,4,6,7,3],
+      borderColor: '#E50914',
+      backgroundColor: lineGrad,
+      borderWidth: 2.5,
+      pointBackgroundColor: '#E50914',
+      pointRadius: 4,
+      pointHoverRadius: 6,
+      fill: true,
+      tension: 0.4
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: gc(0.06) }, ticks: { color: gc(0.5), font: { size: 11 } } },
+      y: { grid: { color: gc(0.06) }, ticks: { color: gc(0.5), font: { size: 11 }, stepSize: 2 }, beginAtZero: true }
+    }
+  }
+});
+
+/* 2. Genre Pie */
+new Chart(document.getElementById('genrePieChart'), {
+  type: 'pie',
+  data: {
+    labels: ['Sci-Fi','Action','Drama','Thriller','Fantasy','Comedy'],
+    datasets: [{
+      data: [12,9,7,6,4,3],
+      backgroundColor: ['#E50914','#F5A623','#3b82f6','#8b5cf6','#10b981','#f59e0b'],
+      borderWidth: 2,
+      borderColor: isDark() ? '#16161e' : '#fff'
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 12, color: gc(0.7) } }
+    }
+  }
+});
+
+/* 3. Spend Bar */
+new Chart(document.getElementById('spendBarChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'],
+    datasets: [
+      { label: 'Tickets', data: [24,38,19,42,55,28,60,48,38,54,70], backgroundColor: '#E50914', borderRadius: 5, stack: 'spend' },
+      { label: 'Food', data: [8,12,6,14,18,10,20,16,12,18,22], backgroundColor: '#F5A623', borderRadius: 5, stack: 'spend' }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top', labels: { font: { size: 11 }, color: gc(0.7) } } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: gc(0.5), font: { size: 10 } }, stacked: true },
+      y: { grid: { color: gc(0.06) }, ticks: { color: gc(0.5), font: { size: 10 } }, stacked: true, beginAtZero: true }
+    }
+  }
+});
+
+/* 4. Points Doughnut */
+new Chart(document.getElementById('pointsDoughnut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Earned','Redeemed','Remaining'],
+    datasets: [{
+      data: [3200, 860, 2340],
+      backgroundColor: ['#E50914','#F5A623','#3b82f6'],
+      borderWidth: 2,
+      borderColor: isDark() ? '#16161e' : '#fff',
+      cutout: '72%'
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10, color: gc(0.7) } }
+    }
+  }
+});
+</script>
+</body>
+</html>

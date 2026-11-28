@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | CineMax</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow-x: hidden; }
+    body { font-family: var(--font-body); background: var(--bg-primary); color: var(--text-primary); transition: background .4s, color .4s; }
+
+    /* ── Layout ── */
+    .dash-layout { display: flex; min-height: 100vh; width: 100%; max-width: 100vw; overflow-x: hidden; }
+
+    /* ════════════ SIDEBAR ════════════ */
+    .sidebar {
+      width: 260px; min-height: 100vh;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border-color);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0;
+      z-index: 200; overflow-y: auto; overflow-x: hidden;
+      transition: transform .3s;
+    }
+    .rtl .sidebar { left: auto; right: 0; border-right: none; border-left: 1px solid var(--border-color); }
+
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 12px;
+      padding: 24px 20px; text-decoration: none;
+      border-bottom: 1px solid var(--border-color); flex-shrink: 0;
+    }
+    .sidebar-logo-icon {
+      width: 40px; height: 40px; background: var(--gradient-primary);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 1rem; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(229,9,20,0.35);
+    }
+    .sidebar-logo-text .name { font-family: var(--font-display); font-size: 1.1rem; font-weight: 800; color: var(--text-primary); letter-spacing: 1px; }
+    .sidebar-logo-text .name span { color: var(--primary); }
+    .sidebar-logo-text .sub { font-size: 0.6rem; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; }
+
+    .admin-badge {
+      margin: 12px 16px;
+      background: rgba(229,9,20,0.1);
+      border: 1px solid rgba(229,9,20,0.25);
+      border-radius: 8px; padding: 8px 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .admin-badge i { color: var(--primary); font-size: 0.8rem; }
+    .admin-badge span { font-size: 0.72rem; font-weight: 700; color: var(--primary); letter-spacing: 1px; text-transform: uppercase; }
+
+    .sidebar-nav { flex: 1; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+
+    .nav-section-label {
+      font-size: 0.62rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--text-muted);
+      padding: 10px 10px 4px; display: block;
+    }
+
+    .sidebar-link {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border-radius: 10px;
+      color: var(--text-secondary); text-decoration: none;
+      font-size: 0.875rem; font-weight: 500;
+      transition: all .2s; cursor: pointer;
+      border: none; background: none; width: 100%; text-align: left;
+      position: relative;
+    }
+    .sidebar-link i.icon { width: 18px; text-align: center; font-size: 0.9rem; color: var(--text-muted); transition: color .2s; }
+    .sidebar-link:hover { background: var(--bg-glass); color: var(--text-primary); }
+    .sidebar-link:hover i.icon { color: var(--primary); }
+    .sidebar-link.active { background: rgba(229,9,20,0.1); color: var(--primary); font-weight: 600; }
+    .sidebar-link.active i.icon { color: var(--primary); }
+    .sidebar-link.active::before {
+      content: ''; position: absolute; left: 0; top: 50%;
+      transform: translateY(-50%); width: 3px; height: 60%;
+      background: var(--primary); border-radius: 0 3px 3px 0;
+    }
+    .rtl .sidebar-link.active::before { left: auto; right: 0; border-radius: 3px 0 0 3px; }
+
+    .nav-badge {
+      margin-left: auto; font-size: 0.65rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 20px;
+      background: var(--gradient-primary); color: #fff;
+    }
+
+    .sidebar-footer { padding: 12px; border-top: 1px solid var(--border-color); }
+    .sidebar-logout {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border-radius: 10px;
+      color: var(--text-muted); font-size: 0.875rem; font-weight: 500;
+      cursor: pointer; transition: all .2s;
+      border: none; background: none; width: 100%; text-align: left;
+    }
+    .sidebar-logout:hover { background: rgba(229,9,20,0.08); color: var(--primary); }
+
+    .sidebar-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 199; backdrop-filter: blur(2px);
+    }
+    .sidebar-overlay.show { display: block; }
+
+    /* ════════════ MAIN ════════════ */
+    .dash-main {
+      margin-left: 260px;
+      width: calc(100% - 260px);
+      max-width: calc(100% - 260px);
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: margin-left .3s, width .3s, max-width .3s;
+    }
+    .rtl .dash-main { margin-left: 0; margin-right: 260px; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 100; height: 68px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      display: flex; align-items: center; padding: 0 28px; gap: 16px;
+      width: 100%;
+    }
+    .topbar-toggle {
+      display: none; width: 36px; height: 36px; border-radius: 8px;
+      background: var(--bg-glass); border: 1px solid var(--border-color);
+      color: var(--text-secondary); font-size: 0.9rem;
+      cursor: pointer; align-items: center; justify-content: center;
+    }
+    .topbar-title { font-weight: 700; font-size: 1rem; color: var(--text-primary); flex: 1; }
+    .topbar-controls { display: flex; align-items: center; gap: 10px; }
+    .tb-btn {
+      width: 36px; height: 36px; border-radius: 8px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-glass); color: var(--text-secondary);
+      font-size: 0.85rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all .2s;
+    }
+    .tb-btn:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .notif-btn { position: relative; }
+    .notif-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: var(--primary); border-radius: 50%; border: 2px solid var(--bg-secondary); }
+
+    .profile-chip {
+      display: flex; align-items: center; gap: 10px;
+      padding: 6px 12px 6px 6px;
+      background: var(--bg-glass); border: 1.5px solid var(--border-color);
+      border-radius: 24px; cursor: pointer; transition: all .2s;
+    }
+    .profile-chip:hover { border-color: var(--primary); }
+    .profile-chip img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+    .profile-chip-name { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); }
+    .profile-chip-role { font-size: 0.68rem; color: var(--primary); font-weight: 600; }
+
+    /* ── Page content ── */
+    .dash-content { padding: 28px; flex: 1; min-width: 0; width: 100%; }
+
+    /* Alert bar */
+    .alert-bar {
+      background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.3);
+      border-radius: 12px; padding: 12px 18px;
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 24px; font-size: 0.875rem; color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+    .alert-bar i { color: var(--secondary); flex-shrink: 0; }
+    .alert-bar strong { color: var(--text-primary); }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 14px; padding: 20px;
+      display: flex; align-items: flex-start; gap: 14px; transition: all .2s;
+      min-width: 0;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--border-hover); }
+    .stat-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .stat-info { flex: 1; min-width: 0; }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-value { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; color: var(--text-primary); line-height: 1; margin-bottom: 6px; }
+    .stat-change { font-size: 0.72rem; display: flex; align-items: center; gap: 4px; }
+    .stat-change.up { color: #10b981; }
+    .stat-change.down { color: #ef4444; }
+    .stat-change.neutral { color: var(--text-muted); }
+
+    /* Charts row 1 */
+    .charts-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; margin-bottom: 24px; }
+    .chart-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 20px; min-width: 0; }
+    .chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+    .chart-title { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); }
+    .chart-subtitle { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+    .chart-filter { display: flex; gap: 4px; }
+    .cf-btn { padding: 4px 10px; font-size: 0.72rem; font-weight: 600; border-radius: 6px; border: 1px solid var(--border-color); background: transparent; color: var(--text-muted); cursor: pointer; transition: all .2s; }
+    .cf-btn.active, .cf-btn:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .chart-wrap { position: relative; width: 100%; height: 200px; }
+    .chart-wrap-sm { height: 180px; }
+    .chart-wrap-xs { height: 150px; }
+
+    /* Charts row 2 */
+    .charts-row2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+
+    /* Tables */
+    .table-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; overflow: hidden; margin-bottom: 24px; min-width: 0; }
+    .table-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 10px; }
+    .table-search { display: flex; align-items: center; gap: 8px; background: var(--bg-glass); border: 1.5px solid var(--border-color); border-radius: 8px; padding: 7px 12px; }
+    .table-search input { background: none; border: none; outline: none; color: var(--text-primary); font-size: 0.82rem; width: 180px; }
+    .table-search input::placeholder { color: var(--text-muted); }
+    .table-search i { color: var(--text-muted); font-size: 0.8rem; }
+
+    .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: var(--bg-elevated); }
+    th { padding: 12px 16px; font-size: 0.72rem; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--text-muted); text-align: left; white-space: nowrap; }
+    td { padding: 12px 16px; font-size: 0.85rem; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--bg-glass); }
+
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
+    .pill-green { background: rgba(16,185,129,.15); color: #10b981; }
+    .pill-blue  { background: rgba(59,130,246,.15);  color: #3b82f6; }
+    .pill-red   { background: rgba(229,9,20,.12);    color: var(--primary); }
+    .pill-gold  { background: rgba(245,166,35,.15);  color: var(--secondary); }
+    .pill-gray  { background: var(--bg-elevated);    color: var(--text-muted); }
+    .pill-purple{ background: rgba(139,92,246,.15);  color: #8b5cf6; }
+
+    .td-movie { display: flex; align-items: center; gap: 10px; }
+    .td-poster { width: 36px; height: 50px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+    .td-movie-title { font-weight: 600; color: var(--text-primary); font-size: 0.875rem; white-space: nowrap; }
+    .td-movie-genre { font-size: 0.72rem; color: var(--text-muted); }
+
+    .td-user { display: flex; align-items: center; gap: 10px; }
+    .td-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color); flex-shrink: 0; }
+    .td-user-name { font-weight: 600; color: var(--text-primary); font-size: 0.875rem; white-space: nowrap; }
+    .td-user-email { font-size: 0.72rem; color: var(--text-muted); }
+
+    /* Action buttons */
+    .tbl-action { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-glass); color: var(--text-muted); font-size: 0.72rem; cursor: pointer; transition: all .15s; text-decoration: none; }
+    .tbl-action:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .tbl-action.del:hover { background: #ef4444; border-color: #ef4444; color: #fff; }
+
+    /* Mini stat row inside a card */
+    .mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .mini-stat { background: var(--bg-glass); border-radius: 10px; padding: 12px; text-align: center; }
+    .mini-stat-val { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; color: var(--text-primary); }
+    .mini-stat-lbl { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+    /* Progress bar */
+    .prog-bar { background: var(--border-color); border-radius: 4px; height: 6px; overflow: hidden; margin-top: 4px; }
+    .prog-fill { height: 100%; border-radius: 4px; }
+
+    /* Rating stars */
+    .stars { display: flex; gap: 2px; }
+    .stars i { color: var(--accent); font-size: 0.72rem; }
+
+    /* Two column grid for tables */
+    .tables-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 24px; }
+
+    /* Responsive */
+    @media(max-width:1300px) {
+      .tables-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media(max-width:1200px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media(max-width:1024px) {
+      .charts-row { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { transform: translateX(-100%); }
+      .rtl .sidebar { transform: translateX(100%); }
+      .sidebar.open { transform: translateX(0); }
+      .dash-main { margin-left: 0 !important; margin-right: 0 !important; width: 100% !important; max-width: 100% !important; }
+      .topbar-toggle { display: flex; }
+    }
+    @media(max-width:768px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-row2 { grid-template-columns: minmax(0, 1fr); }
+      .dash-content { padding: 20px 16px; }
+      .topbar { padding: 0 16px; }
+      .alert-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
+    }
+    @media(max-width:480px) {
+      .stats-grid { grid-template-columns: minmax(0, 1fr); }
+      .profile-chip-name, .profile-chip-role { display: none; }
+      .stat-card { padding: 16px; }
+    }
+    @media(max-width:360px) {
+      .dash-content { padding: 14px 10px; }
+      .topbar { padding: 0 10px; gap: 8px; }
+      .topbar-title { font-size: 0.88rem; }
+      .tb-btn { width: 32px; height: 32px; font-size: 0.75rem; }
+      .topbar-toggle { width: 32px; height: 32px; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="dash-layout">
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-logo">
+      <div class="sidebar-logo-icon"><i class="fas fa-film"></i></div>
+      <div class="sidebar-logo-text">
+        <div class="name">CINE<span>MAX</span></div>
+        <div class="sub">Premium Cinemas</div>
+      </div>
+    </a>
+
+    <div class="admin-badge">
+      <i class="fas fa-shield-halved"></i>
+      <span>Admin Panel</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <span class="nav-section-label">Overview</span>
+      <a href="admin-dashboard.html" class="sidebar-link active">
+        <i class="fas fa-gauge-high icon"></i><span>Dashboard</span>
+      </a>
+      <a href="#" class="sidebar-link">
+        <i class="fas fa-chart-line icon"></i><span>Analytics</span>
+      </a>
+
+      <span class="nav-section-label">Cinema</span>
+      <a href="movies.html" class="sidebar-link">
+        <i class="fas fa-film icon"></i><span>Movies</span>
+      </a>
+      <a href="#" class="sidebar-link">
+        <i class="fas fa-calendar-days icon"></i><span>Showtimes</span>
+        <span class="nav-badge">12</span>
+      </a>
+      <a href="#" class="sidebar-link">
+        <i class="fas fa-ticket icon"></i><span>Bookings</span>
+        <span class="nav-badge">8</span>
+      </a>
+      <a href="#" class="sidebar-link">
+        <i class="fas fa-door-open icon"></i><span>Halls</span>
+      </a>
+
+      <span class="nav-section-label">Users</span>
+      <a href="#" class="sidebar-link">
+        <i class="fas fa-users icon"></i><span>All Members</span>
+      </a>
+      <a href="#" class="sidebar-link">
+        <i class="fas fa-crown icon"></i><span>Memberships</span>
+      </a>
+
+      <span class="nav-section-label">Finance</span>
+      <a href="#" class="sidebar-link">
+        <i class="fas fa-sack-dollar icon"></i><span>Revenue</span>
+      </a>
+      <a href="#" class="sidebar-link">
+        <i class="fas fa-receipt icon"></i><span>Transactions</span>
+      </a>
+
+      <span class="nav-section-label">System</span>
+      <a href="#" class="sidebar-link">
+        <i class="fas fa-bullhorn icon"></i><span>Promotions</span>
+      </a>
+      <a href="contact.html" class="sidebar-link">
+        <i class="fas fa-headset icon"></i><span>Support Tickets</span>
+        <span class="nav-badge">5</span>
+      </a>
+      <a href="#" class="sidebar-link">
+        <i class="fas fa-gear icon"></i><span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-logout" onclick="window.location='login.html'">
+        <i class="fas fa-right-from-bracket" style="width:18px;text-align:center;color:var(--primary);"></i>
+        <span>Log Out</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <div class="dash-main">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <button class="topbar-toggle" onclick="openSidebar()"><i class="fas fa-bars"></i></button>
+      <span class="topbar-title">Admin Dashboard</span>
+      <div class="topbar-controls">
+        <button class="tb-btn notif-btn" title="Notifications">
+          <i class="fas fa-bell"></i><span class="notif-dot"></span>
+        </button>
+        <button class="tb-btn" data-theme-toggle title="Toggle theme"><i class="fas fa-sun"></i></button>
+        <button class="tb-btn" data-direction-toggle title="Toggle RTL/LTR"><i class="fas fa-exchange-alt"></i></button>
+        <div class="profile-chip">
+          <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&q=80" alt="Robert Harrison">
+          <div>
+            <div class="profile-chip-name">Robert Harrison</div>
+            <div class="profile-chip-role">Super Admin</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <main class="dash-content">
+
+      <!-- Alert -->
+      <div class="alert-bar">
+        <i class="fas fa-triangle-exclamation"></i>
+        <span><strong>5 pending support tickets</strong> and <strong>3 new membership upgrades</strong> require your review today.</span>
+        <a href="#" style="margin-left:auto;color:var(--primary);font-size:0.82rem;font-weight:600;white-space:nowrap;">View All <i class="fas fa-arrow-right"></i></a>
+      </div>
+
+      <!-- KPI Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(229,9,20,.12);color:var(--primary);"><i class="fas fa-sack-dollar"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value">$<span data-counter="284600">0</span></div>
+            <div class="stat-change up"><i class="fas fa-arrow-trend-up"></i> +18.4% vs last month</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(59,130,246,.12);color:#3b82f6;"><i class="fas fa-ticket"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Tickets Sold (Month)</div>
+            <div class="stat-value" data-counter="4820">0</div>
+            <div class="stat-change up"><i class="fas fa-arrow-trend-up"></i> +9.2% vs last month</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(16,185,129,.12);color:#10b981;"><i class="fas fa-users"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Active Members</div>
+            <div class="stat-value" data-counter="51340">0</div>
+            <div class="stat-change up"><i class="fas fa-arrow-trend-up"></i> +340 this week</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:rgba(245,166,35,.12);color:var(--secondary);"><i class="fas fa-star-half-stroke"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Avg. Satisfaction</div>
+            <div class="stat-value">4.9</div>
+            <div class="stat-change neutral"><i class="fas fa-minus"></i> Same as last month</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Revenue line + Membership Pie -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Revenue Overview</div>
+              <div class="chart-subtitle">Monthly revenue breakdown (tickets vs food vs membership)</div>
+            </div>
+            <div class="chart-filter">
+              <button class="cf-btn active">2026</button>
+              <button class="cf-btn">2025</button>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="revenueLineChart" height="200"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Membership Tiers</div>
+              <div class="chart-subtitle">Distribution of active members</div>
+            </div>
+          </div>
+          <div class="chart-wrap"><canvas id="membershipPie" height="200"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Occupancy Bar + Genre Radar + Hall Doughnut -->
+      <div class="charts-row2">
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Hall Occupancy Rate</div>
+              <div class="chart-subtitle">Average % per hall this month</div>
+            </div>
+          </div>
+          <div class="chart-wrap chart-wrap-sm"><canvas id="occupancyBar" height="180"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Ticket Sales by Day</div>
+              <div class="chart-subtitle">This week daily volume</div>
+            </div>
+          </div>
+          <div class="chart-wrap chart-wrap-sm"><canvas id="weeklyBar" height="180"></canvas></div>
+        </div>
+
+        <div class="chart-card" style="display:flex;flex-direction:column;">
+          <div class="chart-header">
+            <div>
+              <div class="chart-title">Revenue Sources</div>
+              <div class="chart-subtitle">By category this month</div>
+            </div>
+          </div>
+          <div class="chart-wrap chart-wrap-xs"><canvas id="revenueDoughnut" height="150"></canvas></div>
+          <div class="mini-stats">
+            <div class="mini-stat"><div class="mini-stat-val" style="color:var(--primary);">$168K</div><div class="mini-stat-lbl">Tickets</div></div>
+            <div class="mini-stat"><div class="mini-stat-val" style="color:#3b82f6;">$68K</div><div class="mini-stat-lbl">Food</div></div>
+            <div class="mini-stat"><div class="mini-stat-val" style="color:#10b981;">$32K</div><div class="mini-stat-lbl">Membership</div></div>
+            <div class="mini-stat"><div class="mini-stat-val" style="color:var(--secondary);">$16K</div><div class="mini-stat-lbl">Other</div></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom: Movies table + Users table side by side -->
+      <div class="tables-grid">
+
+        <!-- Top Movies -->
+        <div class="table-card">
+          <div class="table-header">
+            <div>
+              <div style="font-weight:700;font-size:0.95rem;color:var(--text-primary);">Top Performing Movies</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">This month by tickets sold</div>
+            </div>
+          </div>
+          <div class="table-responsive">
+          <table>
+            <thead><tr><th>#</th><th>Movie</th><th>Tickets</th><th>Revenue</th><th>Rating</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:700;color:var(--primary);">1</td>
+                <td><div class="td-movie"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMXH6o6CfhuUHEhtPuo92qEQFwBhjnB_yqpgRbezzmesYfIt0gIi00K47_&s=10" class="td-poster" alt=""><div><div class="td-movie-title">Starfield Odyssey</div><div class="td-movie-genre">Sci-Fi</div></div></div></td>
+                <td>1,240</td><td>$23.6K</td>
+                <td><div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-stroke"></i></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:var(--text-secondary);">2</td>
+                <td><div class="td-movie"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZVSXJuVtex8RInyL_FdEIA8f9hBpjCkCbKh5hX6pp1gLn5cxcoEaRFHAV&s=10" class="td-poster" alt=""><div><div class="td-movie-title">Iron Dynasty</div><div class="td-movie-genre">Action</div></div></div></td>
+                <td>980</td><td>$18.6K</td>
+                <td><div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:var(--text-secondary);">3</td>
+                <td><div class="td-movie"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU8uR6pHTRWNfmB5s_ZfM40dh7eliocAGYMKB3XDYLkVbdTXO0BMmBjAA&s=10" class="td-poster" alt=""><div><div class="td-movie-title">Neon Horizon</div><div class="td-movie-genre">Thriller</div></div></div></td>
+                <td>870</td><td>$19.1K</td>
+                <td><div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:var(--text-secondary);">4</td>
+                <td><div class="td-movie"><img src="https://i.ytimg.com/vi/wEXj0NMC4Ok/maxresdefault.jpg" class="td-poster" alt=""><div><div class="td-movie-title">The Last Reel</div><div class="td-movie-genre">Drama</div></div></div></td>
+                <td>760</td><td>$26.6K</td>
+                <td><div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;color:var(--text-secondary);">5</td>
+                <td><div class="td-movie"><img src="https://i.ytimg.com/vi/wTg_qgUZ9F8/maxresdefault.jpg" class="td-poster" alt=""><div><div class="td-movie-title">Midnight Carnival</div><div class="td-movie-genre">Fantasy</div></div></div></td>
+                <td>640</td><td>$7.7K</td>
+                <td><div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-stroke"></i></div></td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+
+        <!-- Recent Members -->
+        <div class="table-card">
+          <div class="table-header">
+            <div>
+              <div style="font-weight:700;font-size:0.95rem;color:var(--text-primary);">Recent Members</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);">Latest 5 registrations</div>
+            </div>
+            <a href="#" class="btn btn-primary btn-sm" style="display:inline-flex;"><i class="fas fa-plus"></i> Add User</a>
+          </div>
+          <div class="table-responsive">
+          <table>
+            <thead><tr><th>Member</th><th>Plan</th><th>Joined</th><th>Status</th><th>Act</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div class="td-user"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" class="td-avatar" alt="John Smith"><div><div class="td-user-name">John Smith</div><div class="td-user-email">john@email.com</div></div></div></td>
+                <td><span class="pill pill-gold"><i class="fas fa-crown" style="margin-right:3px;"></i>Gold</span></td>
+                <td>Nov 20</td>
+                <td><span class="pill pill-green">Active</span></td>
+                <td><a href="#" class="tbl-action" title="Edit"><i class="fas fa-pen"></i></a></td>
+              </tr>
+              <tr>
+                <td><div class="td-user"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80" class="td-avatar" alt="Sarah Lee"><div><div class="td-user-name">Sarah Lee</div><div class="td-user-email">sarah@email.com</div></div></div></td>
+                <td><span class="pill pill-purple"><i class="fas fa-gem" style="margin-right:3px;"></i>Platinum</span></td>
+                <td>Nov 18</td>
+                <td><span class="pill pill-green">Active</span></td>
+                <td><a href="#" class="tbl-action" title="Edit"><i class="fas fa-pen"></i></a></td>
+              </tr>
+              <tr>
+                <td><div class="td-user"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" class="td-avatar" alt="Marcus Diaz"><div><div class="td-user-name">Marcus Diaz</div><div class="td-user-email">marcus@email.com</div></div></div></td>
+                <td><span class="pill pill-gray">Standard</span></td>
+                <td>Nov 15</td>
+                <td><span class="pill pill-green">Active</span></td>
+                <td><a href="#" class="tbl-action" title="Edit"><i class="fas fa-pen"></i></a></td>
+              </tr>
+              <tr>
+                <td><div class="td-user"><img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=400&q=80" class="td-avatar" alt="Aisha Nkosi"><div><div class="td-user-name">Aisha Nkosi</div><div class="td-user-email">aisha@email.com</div></div></div></td>
+                <td><span class="pill pill-gold"><i class="fas fa-crown" style="margin-right:3px;"></i>Gold</span></td>
+                <td>Nov 12</td>
+                <td><span class="pill pill-gold">Pending</span></td>
+                <td><a href="#" class="tbl-action" title="Edit"><i class="fas fa-pen"></i></a></td>
+              </tr>
+              <tr>
+                <td><div class="td-user"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" class="td-avatar" alt="Tom Raines"><div><div class="td-user-name">Tom Raines</div><div class="td-user-email">tom@email.com</div></div></div></td>
+                <td><span class="pill pill-gray">Standard</span></td>
+                <td>Nov 10</td>
+                <td><span class="pill pill-red">Suspended</span></td>
+                <td><a href="#" class="tbl-action" title="Edit"><i class="fas fa-pen"></i></a></td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Full width: All Bookings table -->
+      <div class="table-card">
+        <div class="table-header">
+          <div>
+            <div style="font-weight:700;font-size:0.95rem;color:var(--text-primary);">Recent Transactions</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">Latest booking & payment records</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div class="table-search">
+              <i class="fas fa-magnifying-glass"></i>
+              <input type="text" placeholder="Search transactions…" oninput="filterTx(this.value)">
+            </div>
+            <select style="padding:7px 12px;border-radius:8px;border:1.5px solid var(--border-color);background:var(--bg-glass);color:var(--text-secondary);font-size:0.82rem;outline:none;cursor:pointer;">
+              <option>All Halls</option><option>IMAX</option><option>4DX</option><option>VIP</option><option>Standard</option>
+            </select>
+            <select style="padding:7px 12px;border-radius:8px;border:1.5px solid var(--border-color);background:var(--bg-glass);color:var(--text-secondary);font-size:0.82rem;outline:none;cursor:pointer;">
+              <option>All Status</option><option>Confirmed</option><option>Pending</option><option>Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="tx-table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Member</th><th>Movie</th><th>Hall</th><th>Seats</th><th>Amount</th><th>Date</th><th>Method</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><span style="color:var(--text-muted);font-size:0.72rem;">#TXN-0918</span></td><td><div class="td-user"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" class="td-avatar" alt=""><div><div class="td-user-name">John Smith</div></div></div></td><td>Starfield Odyssey</td><td><span class="pill pill-blue">IMAX</span></td><td>2</td><td style="font-weight:700;color:var(--text-primary);">$38.00</td><td>Nov 24</td><td><i class="fab fa-cc-visa" style="color:#1a56db;font-size:1.1rem;"></i></td><td><span class="pill pill-green">Confirmed</span></td><td><div style="display:flex;gap:4px;"><a href="#" class="tbl-action" title="View"><i class="fas fa-eye"></i></a><a href="#" class="tbl-action" title="Edit"><i class="fas fa-pen"></i></a><a href="#" class="tbl-action del" title="Delete"><i class="fas fa-trash"></i></a></div></td></tr>
+              <tr><td><span style="color:var(--text-muted);font-size:0.72rem;">#TXN-0917</span></td><td><div class="td-user"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80" class="td-avatar" alt=""><div><div class="td-user-name">Sarah Lee</div></div></div></td><td>The Last Reel</td><td><span class="pill pill-purple">VIP</span></td><td>2</td><td style="font-weight:700;color:var(--text-primary);">$70.00</td><td>Nov 22</td><td><i class="fab fa-cc-mastercard" style="color:#eb001b;font-size:1.1rem;"></i></td><td><span class="pill pill-green">Confirmed</span></td><td><div style="display:flex;gap:4px;"><a href="#" class="tbl-action"><i class="fas fa-eye"></i></a><a href="#" class="tbl-action"><i class="fas fa-pen"></i></a><a href="#" class="tbl-action del"><i class="fas fa-trash"></i></a></div></td></tr>
+              <tr><td><span style="color:var(--text-muted);font-size:0.72rem;">#TXN-0916</span></td><td><div class="td-user"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" class="td-avatar" alt=""><div><div class="td-user-name">Marcus Diaz</div></div></div></td><td>Neon Horizon</td><td><span class="pill pill-gold">4DX</span></td><td>3</td><td style="font-weight:700;color:var(--text-primary);">$66.00</td><td>Nov 20</td><td><i class="fab fa-paypal" style="color:#003087;font-size:1.1rem;"></i></td><td><span class="pill pill-gold">Pending</span></td><td><div style="display:flex;gap:4px;"><a href="#" class="tbl-action"><i class="fas fa-eye"></i></a><a href="#" class="tbl-action"><i class="fas fa-pen"></i></a><a href="#" class="tbl-action del"><i class="fas fa-trash"></i></a></div></td></tr>
+              <tr><td><span style="color:var(--text-muted);font-size:0.72rem;">#TXN-0915</span></td><td><div class="td-user"><img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=400&q=80" class="td-avatar" alt=""><div><div class="td-user-name">Aisha Nkosi</div></div></div></td><td>Iron Dynasty</td><td><span class="pill pill-blue">IMAX</span></td><td>1</td><td style="font-weight:700;color:var(--text-primary);">$19.00</td><td>Nov 18</td><td><i class="fas fa-mobile-screen" style="color:#10b981;font-size:1rem;"></i></td><td><span class="pill pill-green">Confirmed</span></td><td><div style="display:flex;gap:4px;"><a href="#" class="tbl-action"><i class="fas fa-eye"></i></a><a href="#" class="tbl-action"><i class="fas fa-pen"></i></a><a href="#" class="tbl-action del"><i class="fas fa-trash"></i></a></div></td></tr>
+              <tr><td><span style="color:var(--text-muted);font-size:0.72rem;">#TXN-0914</span></td><td><div class="td-user"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" class="td-avatar" alt=""><div><div class="td-user-name">Tom Raines</div></div></div></td><td>Midnight Carnival</td><td><span class="pill pill-gray">STD</span></td><td>2</td><td style="font-weight:700;color:var(--text-primary);">$24.00</td><td>Nov 15</td><td><i class="fab fa-cc-visa" style="color:#1a56db;font-size:1.1rem;"></i></td><td><span class="pill pill-red">Cancelled</span></td><td><div style="display:flex;gap:4px;"><a href="#" class="tbl-action"><i class="fas fa-eye"></i></a><a href="#" class="tbl-action"><i class="fas fa-pen"></i></a><a href="#" class="tbl-action del"><i class="fas fa-trash"></i></a></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--border-color);flex-wrap:wrap;gap:10px;">
+          <span style="font-size:0.8rem;color:var(--text-muted);">Showing 5 of 4,820 transactions</span>
+          <div style="display:flex;gap:6px;">
+            <button style="padding:6px 12px;border-radius:7px;border:1px solid var(--border-color);background:var(--bg-glass);color:var(--text-secondary);font-size:0.78rem;cursor:pointer;">&larr; Prev</button>
+            <button style="padding:6px 14px;border-radius:7px;border:none;background:var(--gradient-primary);color:#fff;font-size:0.78rem;font-weight:700;cursor:pointer;">1</button>
+            <button style="padding:6px 12px;border-radius:7px;border:1px solid var(--border-color);background:var(--bg-glass);color:var(--text-secondary);font-size:0.78rem;cursor:pointer;">2</button>
+            <button style="padding:6px 12px;border-radius:7px;border:1px solid var(--border-color);background:var(--bg-glass);color:var(--text-secondary);font-size:0.78rem;cursor:pointer;">3</button>
+            <button style="padding:6px 12px;border-radius:7px;border:1px solid var(--border-color);background:var(--bg-glass);color:var(--text-secondary);font-size:0.78rem;cursor:pointer;">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="assets/js/main.js"></script>
+<script>
+/* ── Sidebar ── */
+function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebar-overlay').classList.add('show'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebar-overlay').classList.remove('show'); }
+document.querySelectorAll('.sidebar-link').forEach(function(l){ l.addEventListener('click',function(){ document.querySelectorAll('.sidebar-link').forEach(function(x){x.classList.remove('active');}); l.classList.add('active'); }); });
+
+/* ── Table filter ── */
+function filterTx(q) { document.querySelectorAll('#tx-table tbody tr').forEach(function(r){ r.style.display = r.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none'; }); }
+
+/* ── Chart defaults ── */
+function isDark(){ return document.documentElement.getAttribute('data-theme') !== 'light'; }
+function gc(op){ return isDark() ? 'rgba(255,255,255,'+op+')' : 'rgba(10,10,15,'+op+')'; }
+Chart.defaults.font.family = "'Inter', sans-serif";
+
+/* 1. Revenue Line */
+var rCtx = document.getElementById('revenueLineChart').getContext('2d');
+var g1 = rCtx.createLinearGradient(0,0,0,220); g1.addColorStop(0,'rgba(229,9,20,0.25)'); g1.addColorStop(1,'rgba(229,9,20,0)');
+var g2 = rCtx.createLinearGradient(0,0,0,220); g2.addColorStop(0,'rgba(59,130,246,0.2)'); g2.addColorStop(1,'rgba(59,130,246,0)');
+var g3 = rCtx.createLinearGradient(0,0,0,220); g3.addColorStop(0,'rgba(16,185,129,0.2)'); g3.addColorStop(1,'rgba(16,185,129,0)');
+new Chart(rCtx, {
+  type:'line',
+  data:{
+    labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets:[
+      {label:'Tickets',data:[18200,21400,16800,24600,28900,19400,32100,27800,22400,29600,38200,0],borderColor:'#E50914',backgroundColor:g1,borderWidth:2.5,fill:true,tension:0.4,pointRadius:3},
+      {label:'Food & Bar',data:[4800,5600,4200,6800,7900,5100,9200,7600,6100,8200,10800,0],borderColor:'#3b82f6',backgroundColor:g2,borderWidth:2,fill:true,tension:0.4,pointRadius:3},
+      {label:'Membership',data:[2400,2800,2600,3100,3400,2900,3800,3500,3100,3600,4200,0],borderColor:'#10b981',backgroundColor:g3,borderWidth:2,fill:true,tension:0.4,pointRadius:3}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11},color:gc(0.7)}}},scales:{x:{grid:{color:gc(0.05)},ticks:{color:gc(0.5),font:{size:10}}},y:{grid:{color:gc(0.05)},ticks:{color:gc(0.5),font:{size:10},callback:function(v){return '$'+Math.round(v/1000)+'K';}},beginAtZero:true}}}
+});
+
+/* 2. Membership Pie */
+new Chart(document.getElementById('membershipPie'),{
+  type:'doughnut',
+  data:{labels:['Standard','Gold','Platinum'],datasets:[{data:[28400,18200,4740],backgroundColor:['#6b7280','#F5A623','#8b5cf6'],borderWidth:3,borderColor:isDark()?'#16161e':'#fff',cutout:'65%'}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},padding:12,color:gc(0.7)}}}}
+});
+
+/* 3. Hall Occupancy Bar */
+new Chart(document.getElementById('occupancyBar'),{
+  type:'bar',
+  data:{
+    labels:['IMAX','4DX','VIP','Dolby 4','Dolby 5','STD 6','STD 7','Fam 9','Fam 10','Event 11'],
+    datasets:[{label:'Occupancy %',data:[94,88,76,72,69,65,61,58,54,42],backgroundColor:['#E50914','#E50914','#F5A623','#3b82f6','#3b82f6','#10b981','#10b981','#8b5cf6','#8b5cf6','#6b7280'],borderRadius:6}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:gc(0.5),font:{size:9}}},y:{grid:{color:gc(0.05)},ticks:{color:gc(0.5),font:{size:10},callback:function(v){return v+'%';}},max:100,beginAtZero:true}}}
+});
+
+/* 4. Weekly Bar */
+new Chart(document.getElementById('weeklyBar'),{
+  type:'bar',
+  data:{
+    labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    datasets:[{label:'Tickets Sold',data:[320,280,350,410,680,920,760],backgroundColor:function(ctx){var v=ctx.parsed.y; return v>=800?'#E50914':v>=500?'#F5A623':'#3b82f6';},borderRadius:7}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:gc(0.5),font:{size:11}}},y:{grid:{color:gc(0.05)},ticks:{color:gc(0.5),font:{size:10}},beginAtZero:true}}}
+});
+
+/* 5. Revenue Doughnut */
+new Chart(document.getElementById('revenueDoughnut'),{
+  type:'doughnut',
+  data:{labels:['Tickets','Food & Bar','Membership','Other'],datasets:[{data:[168000,68000,32000,16600],backgroundColor:['#E50914','#3b82f6','#10b981','#F5A623'],borderWidth:2,borderColor:isDark()?'#16161e':'#fff',cutout:'68%'}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}
+});
+</script>
+</body>
+</html>

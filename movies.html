@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Now Showing | CineMax Premium Cinemas</title>
+  <meta name="description" content="Browse all currently showing movies at CineMax. Book tickets for IMAX, 4DX, VIP, and standard screenings online.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      padding: var(--space-lg) var(--space-xl);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      margin-bottom: var(--space-3xl);
+    }
+    .filter-btn {
+      padding: 8px 20px;
+      border-radius: var(--radius-full);
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--gradient-primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-xl);
+    }
+    .showtime-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid var(--border-color);
+      color: var(--text-secondary);
+      background: var(--bg-glass);
+      transition: all var(--transition-fast);
+    }
+    .showtime-tag:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(229,9,20,0.08);
+    }
+    .coming-soon-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      transition: all var(--transition-base);
+    }
+    .coming-soon-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--border-hover);
+    }
+    .coming-soon-card img {
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+    }
+    .hall-card {
+      padding: var(--space-xl);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      transition: all var(--transition-base);
+      text-align: center;
+    }
+    .hall-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-hover);
+    }
+    @media (max-width: 1024px) { .movies-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 768px)  { .movies-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px)  { .movies-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<div class="nav-overlay"></div>
+
+<!-- HEADER -->
+<header class="site-header" id="site-header">
+  <div class="nav-wrapper">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon"><i class="fas fa-film"></i></div>
+      <div class="logo-text"><span class="logo-name">CINE<span>MAX</span></span><span class="logo-tagline">Premium Cinemas</span></div>
+    </a>
+    <ul class="nav-menu" id="nav-menu">
+      <li class="nav-item">
+        <a href="index.html" class="nav-link" data-page="movies.html">Home <i class="fas fa-chevron-down nav-arrow"></i></a>
+        <div class="nav-dropdown">
+          <a href="index.html" class="dropdown-link"><i class="fas fa-home"></i> Home 1 – Classic</a>
+          <a href="home2.html" class="dropdown-link"><i class="fas fa-film"></i> Home 2 – Cinematic</a>
+        </div>
+      </li>
+      <li class="nav-item"><a href="about.html" class="nav-link" data-page="about.html">About</a></li>
+      <li class="nav-item"><a href="services.html" class="nav-link" data-page="services.html">Services</a></li>
+      <li class="nav-item"><a href="movies.html" class="nav-link active" data-page="movies.html">Now Showing</a></li>
+      <li class="nav-item"><a href="membership.html" class="nav-link" data-page="membership.html">Membership</a></li>
+      <li class="nav-item"><a href="contact.html" class="nav-link" data-page="contact.html">Contact</a></li>
+      <li class="nav-item">
+        <a href="#" class="nav-link">Dashboard <i class="fas fa-chevron-down nav-arrow"></i></a>
+        <div class="nav-dropdown">
+          <a href="user-dashboard.html" class="dropdown-link"><i class="fas fa-gauge"></i> User Dashboard</a>
+          <a href="admin-dashboard.html" class="dropdown-link"><i class="fas fa-gauge-high"></i> Admin Dashboard</a>
+        </div>
+      </li>
+      <li class="nav-item mobile-login" style="display:none;"><a href="login.html" class="btn btn-primary" style="width:100%;justify-content:center;"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+    </ul>
+    <div class="nav-controls">
+      <button class="ctrl-btn" data-theme-toggle title="Toggle Dark/Light Mode"><i class="fas fa-sun"></i></button>
+      <button class="ctrl-btn" data-direction-toggle title="Toggle RTL/LTR"><i class="fas fa-exchange-alt"></i></button>
+      <a href="login.html" class="btn-login"><i class="fas fa-sign-in-alt"></i> Login</a>
+      <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================
+     SECTION 1: HERO
+     ============================================================ -->
+<section class="page-hero" style="min-height:65vh;">
+  <div class="page-hero-bg" style="background-image:url('https://images.pexels.com/photos/40326030/pexels-photo-40326030.jpeg?auto=compress&cs=tinysrgb&w=1920');"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="container page-hero-content">
+    <nav class="breadcrumb reveal" aria-label="Breadcrumb">
+      <a href="index.html">Home</a>
+      <i class="fas fa-chevron-right separator"></i>
+      <span class="current">Now Showing</span>
+    </nav>
+    <span class="section-label reveal delay-1" style="text-align:center;"><i class="fas fa-film"></i> On Screen Now</span>
+    <h1 class="reveal delay-2" style="color:#fff;">What's <span class="gradient-text">Playing</span> This Week</h1>
+    <p class="reveal delay-3" style="color:rgba(255,255,255,0.75);max-width:540px;margin:var(--space-lg) auto 0;font-size:1.05rem;">
+      Choose from our curated programme of blockbusters, indie hits, and limited premieres. Online booking available for all shows.
+    </p>
+    <!-- Quick Search -->
+    <div class="reveal delay-4" style="margin-top:var(--space-2xl);max-width:480px;margin-left:auto;margin-right:auto;">
+      <div style="display:flex;gap:var(--space-sm);background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:var(--radius-full);padding:6px 6px 6px 20px;backdrop-filter:blur(12px);">
+        <input id="movie-search" type="text" placeholder="Search movies..." style="flex:1;background:transparent;border:none;color:#fff;font-size:0.9rem;outline:none;" aria-label="Search movies">
+        <button onclick="filterMovies()" style="background:var(--gradient-primary);color:#fff;border:none;padding:10px 22px;border-radius:var(--radius-full);font-family:var(--font-display);font-size:0.8rem;font-weight:700;cursor:pointer;"><i class="fas fa-search"></i> Search</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 2: NOW SHOWING GRID
+     ============================================================ -->
+<section class="section" id="movies-grid-section">
+  <div class="container">
+
+    <!-- Filter Bar -->
+    <div class="filter-bar reveal">
+      <span style="font-size:0.8rem;font-weight:600;color:var(--text-muted);font-family:var(--font-display);letter-spacing:1px;text-transform:uppercase;">Filter:</span>
+      <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('action', this)">Action</button>
+      <button class="filter-btn" onclick="setFilter('drama', this)">Drama</button>
+      <button class="filter-btn" onclick="setFilter('sci-fi', this)">Sci-Fi</button>
+      <button class="filter-btn" onclick="setFilter('comedy', this)">Comedy</button>
+      <button class="filter-btn" onclick="setFilter('thriller', this)">Thriller</button>
+      <button class="filter-btn" onclick="setFilter('fantasy', this)">Fantasy</button>
+      <div style="margin-left:auto;display:flex;gap:var(--space-sm);">
+        <select style="padding:8px 14px;border-radius:var(--radius-full);font-family:var(--font-display);font-size:0.78rem;font-weight:600;background:var(--bg-glass);border:1px solid var(--border-color);color:var(--text-secondary);outline:none;cursor:pointer;" aria-label="Filter by hall">
+          <option>All Halls</option>
+          <option>IMAX</option>
+          <option>4DX</option>
+          <option>VIP</option>
+          <option>Standard</option>
+        </select>
+        <select style="padding:8px 14px;border-radius:var(--radius-full);font-family:var(--font-display);font-size:0.78rem;font-weight:600;background:var(--bg-glass);border:1px solid var(--border-color);color:var(--text-secondary);outline:none;cursor:pointer;" aria-label="Filter by day">
+          <option>Today</option>
+          <option>Tomorrow</option>
+          <option>This Week</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Movies Grid -->
+    <div class="movies-grid" id="movies-container">
+
+      <!-- Movie 1 -->
+      <div class="movie-card reveal delay-1" data-genre="sci-fi">
+        <span class="movie-label movie-label-hot">HOT</span>
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMXH6o6CfhuUHEhtPuo92qEQFwBhjnB_yqpgRbezzmesYfIt0gIi00K47_&s=10" alt="Starfield Odyssey" class="movie-poster">
+        <div class="movie-overlay">
+          <div class="movie-info">
+            <h4 class="movie-title">Starfield Odyssey</h4>
+            <div class="movie-meta">
+              <span class="movie-rating"><i class="fas fa-star"></i> 8.9</span>
+              <span class="badge badge-green" style="font-size:0.65rem;">PG-13</span>
+            </div>
+            <div style="color:rgba(255,255,255,0.6);font-size:0.75rem;margin-bottom:var(--space-sm);">Sci-Fi • 2h 22m • IMAX / 4DX / STD</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:var(--space-sm);">
+              <span class="showtime-tag">2:00 PM</span>
+              <span class="showtime-tag">5:15 PM</span>
+              <span class="showtime-tag">8:30 PM</span>
+              <span class="showtime-tag">11:00 PM</span>
+            </div>
+            <a href="#booking-modal" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;" onclick="openBooking('Starfield Odyssey')">Book Now</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Movie 2 -->
+      <div class="movie-card reveal delay-2" data-genre="thriller">
+        <span class="movie-label movie-label-new">NEW</span>
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU8uR6pHTRWNfmB5s_ZfM40dh7eliocAGYMKB3XDYLkVbdTXO0BMmBjAA&s=10" alt="Neon Horizon" class="movie-poster">
+        <div class="movie-overlay">
+          <div class="movie-info">
+            <h4 class="movie-title">Neon Horizon</h4>
+            <div class="movie-meta">
+              <span class="movie-rating"><i class="fas fa-star"></i> 8.4</span>
+              <span class="badge badge-primary" style="font-size:0.65rem;">R</span>
+            </div>
+            <div style="color:rgba(255,255,255,0.6);font-size:0.75rem;margin-bottom:var(--space-sm);">Thriller • 2h 05m • 4DX / STD</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:var(--space-sm);">
+              <span class="showtime-tag">1:30 PM</span>
+              <span class="showtime-tag">4:45 PM</span>
+              <span class="showtime-tag">9:15 PM</span>
+            </div>
+            <a href="#" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;" onclick="openBooking('Neon Horizon')">Book Now</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Movie 3 -->
+      <div class="movie-card reveal delay-3" data-genre="drama">
+        <img src="https://i.ytimg.com/vi/wEXj0NMC4Ok/maxresdefault.jpg" alt="The Last Reel" class="movie-poster">
+        <div class="movie-overlay">
+          <div class="movie-info">
+            <h4 class="movie-title">The Last Reel</h4>
+            <div class="movie-meta">
+              <span class="movie-rating"><i class="fas fa-star"></i> 9.1</span>
+              <span class="badge badge-green" style="font-size:0.65rem;">PG</span>
+            </div>
+            <div style="color:rgba(255,255,255,0.6);font-size:0.75rem;margin-bottom:var(--space-sm);">Drama • 2h 38m • IMAX / VIP / STD</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:var(--space-sm);">
+              <span class="showtime-tag">2:30 PM</span>
+              <span class="showtime-tag">6:00 PM</span>
+              <span class="showtime-tag">10:00 PM</span>
+            </div>
+            <a href="#" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;" onclick="openBooking('The Last Reel')">Book Now</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Movie 4 -->
+      <div class="movie-card reveal delay-4" data-genre="fantasy">
+        <img src="https://i.ytimg.com/vi/wTg_qgUZ9F8/maxresdefault.jpg" alt="Midnight Carnival" class="movie-poster">
+        <div class="movie-overlay">
+          <div class="movie-info">
+            <h4 class="movie-title">Midnight Carnival</h4>
+            <div class="movie-meta">
+              <span class="movie-rating"><i class="fas fa-star"></i> 8.7</span>
+              <span class="badge badge-green" style="font-size:0.65rem;">PG-13</span>
+            </div>
+            <div style="color:rgba(255,255,255,0.6);font-size:0.75rem;margin-bottom:var(--space-sm);">Fantasy • 2h 15m • STD / VIP</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:var(--space-sm);">
+              <span class="showtime-tag">3:00 PM</span>
+              <span class="showtime-tag">7:00 PM</span>
+              <span class="showtime-tag">10:30 PM</span>
+            </div>
+            <a href="#" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;" onclick="openBooking('Midnight Carnival')">Book Now</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Movie 5 -->
+      <div class="movie-card reveal delay-1" data-genre="action">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZVSXJuVtex8RInyL_FdEIA8f9hBpjCkCbKh5hX6pp1gLn5cxcoEaRFHAV&s=10" alt="Iron Dynasty" class="movie-poster">
+        <div class="movie-overlay">
+          <div class="movie-info">
+            <h4 class="movie-title">Iron Dynasty</h4>
+            <div class="movie-meta">
+              <span class="movie-rating"><i class="fas fa-star"></i> 8.2</span>
+              <span class="badge badge-primary" style="font-size:0.65rem;">R</span>
+            </div>
+            <div style="color:rgba(255,255,255,0.6);font-size:0.75rem;margin-bottom:var(--space-sm);">Action • 2h 48m • IMAX / 4DX / STD</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:var(--space-sm);">
+              <span class="showtime-tag">12:00 PM</span>
+              <span class="showtime-tag">3:30 PM</span>
+              <span class="showtime-tag">7:30 PM</span>
+            </div>
+            <a href="#" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;" onclick="openBooking('Iron Dynasty')">Book Now</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Movie 6 -->
+      <div class="movie-card reveal delay-2" data-genre="comedy">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjsrp-uYDiGe6ZxvaluGa5axol9LSodAdq11IXxiFYH4i-q4kZf66PhgcL&s=10" alt="Family Circus" class="movie-poster">
+        <div class="movie-overlay">
+          <div class="movie-info">
+            <h4 class="movie-title">Family Circus</h4>
+            <div class="movie-meta">
+              <span class="movie-rating"><i class="fas fa-star"></i> 7.9</span>
+              <span class="badge badge-green" style="font-size:0.65rem;">PG</span>
+            </div>
+            <div style="color:rgba(255,255,255,0.6);font-size:0.75rem;margin-bottom:var(--space-sm);">Comedy • 1h 48m • STD</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:var(--space-sm);">
+              <span class="showtime-tag">11:00 AM</span>
+              <span class="showtime-tag">2:00 PM</span>
+              <span class="showtime-tag">5:30 PM</span>
+            </div>
+            <a href="#" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;" onclick="openBooking('Family Circus')">Book Now</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Movie 7 -->
+      <div class="movie-card reveal delay-3" data-genre="sci-fi">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQekUxsRq1dCn9G1ftIZ_VLGyIJNIR1aB0-MwCpyKc1cWuAdhh6bE1cO19G&s=10" alt="Echoes of Tomorrow" class="movie-poster">
+        <div class="movie-overlay">
+          <div class="movie-info">
+            <h4 class="movie-title">Echoes of Tomorrow</h4>
+            <div class="movie-meta">
+              <span class="movie-rating"><i class="fas fa-star"></i> 8.6</span>
+              <span class="badge badge-green" style="font-size:0.65rem;">PG-13</span>
+            </div>
+            <div style="color:rgba(255,255,255,0.6);font-size:0.75rem;margin-bottom:var(--space-sm);">Sci-Fi • 2h 10m • VIP / STD</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:var(--space-sm);">
+              <span class="showtime-tag">1:00 PM</span>
+              <span class="showtime-tag">4:30 PM</span>
+              <span class="showtime-tag">8:00 PM</span>
+            </div>
+            <a href="#" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;" onclick="openBooking('Echoes of Tomorrow')">Book Now</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Movie 8 -->
+      <div class="movie-card reveal delay-4" data-genre="drama">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSnIbiBxxjseBaOm6dG6O4ZlS0Bw7SogHReqlwfmyMX_3xXdcCQMVIz114u&s=10" alt="Aurora Rising" class="movie-poster">
+        <div class="movie-overlay">
+          <div class="movie-info">
+            <h4 class="movie-title">Aurora Rising</h4>
+            <div class="movie-meta">
+              <span class="movie-rating"><i class="fas fa-star"></i> 8.0</span>
+              <span class="badge badge-green" style="font-size:0.65rem;">PG</span>
+            </div>
+            <div style="color:rgba(255,255,255,0.6);font-size:0.75rem;margin-bottom:var(--space-sm);">Drama • 2h 00m • STD / VIP</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:var(--space-sm);">
+              <span class="showtime-tag">2:15 PM</span>
+              <span class="showtime-tag">5:45 PM</span>
+              <span class="showtime-tag">9:00 PM</span>
+            </div>
+            <a href="#" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;" onclick="openBooking('Aurora Rising')">Book Now</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <p id="no-results" style="display:none;text-align:center;color:var(--text-muted);padding:var(--space-3xl);">No movies match your search. <a href="#" onclick="setFilter('all', document.querySelector('.filter-btn'));return false;" style="color:var(--primary);">Clear filters</a></p>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 3: COMING SOON
+     ============================================================ -->
+<section class="section bg-dark-alt" id="coming-soon">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label"><i class="fas fa-calendar-alt"></i> Up Next</span>
+      <h2 class="section-title">Coming <span>Soon</span></h2>
+      <p class="section-subtitle">Set your reminders. These are the ones everyone's waiting for.</p>
+    </div>
+
+    <div class="grid-3">
+
+      <div class="coming-soon-card reveal delay-1">
+        <span class="movie-label movie-label-soon" style="position:absolute;top:var(--space-md);left:var(--space-md);">Dec 20</span>
+        <img src="https://cdna.artstation.com/p/assets/images/images/016/158/458/large/alex-rommel-galactical-storm1250.jpg?1551126761" alt="Galactic Storm">
+        <div style="padding:var(--space-xl);">
+          <h4 style="color:var(--text-primary);font-weight:700;margin-bottom:4px;">Galactic Storm</h4>
+          <div style="display:flex;gap:var(--space-sm);align-items:center;flex-wrap:wrap;margin-bottom:var(--space-md);">
+            <span style="font-size:0.8rem;color:var(--text-muted);">Action • Sci-Fi</span>
+            <span class="badge badge-blue">IMAX Premier</span>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;margin-bottom:var(--space-lg);">The blockbuster conclusion to the Galactic trilogy. 12 years in the making, now culminating in one epic final battle.</p>
+          <button onclick="showToastPublic('Reminder set for Galactic Storm! We\'ll email you when tickets go live.')" class="btn btn-outline-primary btn-sm"><i class="fas fa-bell"></i> Set Reminder</button>
+        </div>
+      </div>
+
+      <div class="coming-soon-card reveal delay-2">
+        <span class="movie-label movie-label-soon" style="position:absolute;top:var(--space-md);left:var(--space-md);">Jan 5</span>
+        <img src="https://m.media-amazon.com/images/S/compressed.photo.goodreads.com/books/1725035887i/218240650.jpg" alt="Whispers in the Dark">
+        <div style="padding:var(--space-xl);">
+          <h4 style="color:var(--text-primary);font-weight:700;margin-bottom:4px;">Whispers in the Dark</h4>
+          <div style="display:flex;gap:var(--space-sm);align-items:center;flex-wrap:wrap;margin-bottom:var(--space-md);">
+            <span style="font-size:0.8rem;color:var(--text-muted);">Horror • Thriller</span>
+            <span class="badge badge-primary">Premiere</span>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;margin-bottom:var(--space-lg);">A psychologically chilling horror that critics are calling "the scariest film since The Shining." Not for the faint-hearted.</p>
+          <button onclick="showToastPublic('Reminder set for Whispers in the Dark!')" class="btn btn-outline-primary btn-sm"><i class="fas fa-bell"></i> Set Reminder</button>
+        </div>
+      </div>
+
+      <div class="coming-soon-card reveal delay-3">
+        <span class="movie-label movie-label-soon" style="position:absolute;top:var(--space-md);left:var(--space-md);">Jan 19</span>
+        <img src="https://m.media-amazon.com/images/S/pv-target-images/8475cc0d8a632c23aa29407579cb36a9790f4a3fd5bf14ce3f6ba01c7d02f4c3.jpg" alt="The Grand Tour">
+        <div style="padding:var(--space-xl);">
+          <h4 style="color:var(--text-primary);font-weight:700;margin-bottom:4px;">The Grand Tour</h4>
+          <div style="display:flex;gap:var(--space-sm);align-items:center;flex-wrap:wrap;margin-bottom:var(--space-md);">
+            <span style="font-size:0.8rem;color:var(--text-muted);">Adventure • Drama</span>
+            <span class="badge badge-gold">Cannes Winner</span>
+          </div>
+          <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.6;margin-bottom:var(--space-lg);">Grand Prix winner at Cannes. A visually stunning journey across six continents told through the eyes of one woman.</p>
+          <button onclick="showToastPublic('Reminder set for The Grand Tour!')" class="btn btn-outline-primary btn-sm"><i class="fas fa-bell"></i> Set Reminder</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 4: OUR HALLS AT A GLANCE
+     ============================================================ -->
+<section class="section" id="halls">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label"><i class="fas fa-th"></i> Our Venues</span>
+      <h2 class="section-title">12 Halls, <span>Infinite</span> Experiences</h2>
+      <p class="section-subtitle">Every hall offers something different. Find the one that fits your night.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-lg);" class="halls-grid">
+
+      <div class="hall-card reveal delay-1">
+        <div style="font-size:1.8rem;margin-bottom:var(--space-sm);color:var(--primary);"><i class="fas fa-film"></i></div>
+        <div style="font-family:var(--font-display);font-weight:700;color:var(--primary);font-size:1rem;">Hall 1</div>
+        <div style="font-weight:600;color:var(--text-primary);margin:4px 0;">IMAX Laser</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">400 seats • 26m screen</div>
+      </div>
+
+      <div class="hall-card reveal delay-2">
+        <div style="font-size:1.8rem;margin-bottom:var(--space-sm);color:#3b82f6;"><i class="fas fa-water"></i></div>
+        <div style="font-family:var(--font-display);font-weight:700;color:var(--primary);font-size:1rem;">Hall 2</div>
+        <div style="font-weight:600;color:var(--text-primary);margin:4px 0;">4DX Motion</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">200 seats • Motion rigs</div>
+      </div>
+
+      <div class="hall-card reveal delay-3">
+        <div style="font-size:1.8rem;margin-bottom:var(--space-sm);color:var(--secondary);"><i class="fas fa-crown"></i></div>
+        <div style="font-family:var(--font-display);font-weight:700;color:var(--primary);font-size:1rem;">Hall 3</div>
+        <div style="font-weight:600;color:var(--text-primary);margin:4px 0;">VIP Suites</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">80 seats • Electric recliners</div>
+      </div>
+
+      <div class="hall-card reveal delay-4">
+        <div style="font-size:1.8rem;margin-bottom:var(--space-sm);color:#8b5cf6;"><i class="fas fa-volume-high"></i></div>
+        <div style="font-family:var(--font-display);font-weight:700;color:var(--primary);font-size:1rem;">Hall 4–5</div>
+        <div style="font-weight:600;color:var(--text-primary);margin:4px 0;">Dolby Atmos</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">320 seats each • 64-ch audio</div>
+      </div>
+
+      <div class="hall-card reveal delay-1">
+        <div style="font-size:1.8rem;margin-bottom:var(--space-sm);color:#10b981;"><i class="fas fa-masks-theater"></i></div>
+        <div style="font-family:var(--font-display);font-weight:700;color:var(--primary);font-size:1rem;">Hall 6–8</div>
+        <div style="font-weight:600;color:var(--text-primary);margin:4px 0;">Premium Standard</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">280 seats • 4K laser</div>
+      </div>
+
+      <div class="hall-card reveal delay-2">
+        <div style="font-size:1.8rem;margin-bottom:var(--space-sm);color:#f59e0b;"><i class="fas fa-users"></i></div>
+        <div style="font-family:var(--font-display);font-weight:700;color:var(--primary);font-size:1rem;">Hall 9–10</div>
+        <div style="font-weight:600;color:var(--text-primary);margin:4px 0;">Family Halls</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">240 seats • Comfort seating</div>
+      </div>
+
+      <div class="hall-card reveal delay-3">
+        <div style="font-size:1.8rem;margin-bottom:var(--space-sm);color:var(--primary);"><i class="fas fa-microphone"></i></div>
+        <div style="font-family:var(--font-display);font-weight:700;color:var(--primary);font-size:1rem;">Hall 11</div>
+        <div style="font-weight:600;color:var(--text-primary);margin:4px 0;">Event Hall</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">120 seats • Flexible layout</div>
+      </div>
+
+      <div class="hall-card reveal delay-4">
+        <div style="font-size:1.8rem;margin-bottom:var(--space-sm);color:#6366f1;"><i class="fas fa-moon"></i></div>
+        <div style="font-family:var(--font-display);font-weight:700;color:var(--primary);font-size:1rem;">Hall 12</div>
+        <div style="font-weight:600;color:var(--text-primary);margin:4px 0;">Midnight Lounge</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">60 seats • Late-night only</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 5: SPECIAL SCREENINGS
+     ============================================================ -->
+<section class="section bg-dark-alt section-pattern" id="special-screenings">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label"><i class="fas fa-certificate"></i> Special Events</span>
+      <h2 class="section-title">Beyond the <span>Blockbuster</span></h2>
+      <p class="section-subtitle">Curated screening events for every type of film lover.</p>
+    </div>
+
+    <div class="grid-3">
+
+      <div class="feature-card reveal delay-1">
+        <div class="feature-icon"><i class="fas fa-moon"></i></div>
+        <h3 class="feature-title">Midnight Premieres</h3>
+        <p class="feature-desc">Be the first in the country to watch the biggest releases at our legendary midnight premiere events. Costume contests, giveaways, and an electric atmosphere.</p>
+        <a href="contact.html" class="btn btn-outline-primary btn-sm" style="margin-top:var(--space-lg);">Get Tickets <i class="fas fa-arrow-right"></i></a>
+      </div>
+
+      <div class="feature-card reveal delay-2">
+        <div class="feature-icon"><i class="fas fa-film"></i></div>
+        <h3 class="feature-title">Classics Season</h3>
+        <p class="feature-desc">Every Sunday morning, relive cinematic masterpieces on the big screen. From Citizen Kane to 2001, our classics season is a cinephile's dream.</p>
+        <a href="contact.html" class="btn btn-outline-primary btn-sm" style="margin-top:var(--space-lg);">View Schedule <i class="fas fa-arrow-right"></i></a>
+      </div>
+
+      <div class="feature-card reveal delay-3">
+        <div class="feature-icon"><i class="fas fa-baby"></i></div>
+        <h3 class="feature-title">Little Stars</h3>
+        <p class="feature-desc">Tuesday and Wednesday morning screenings for under-5s and their families. Relaxed atmosphere, house lights up, volume down — film fun for tiny audiences.</p>
+        <a href="contact.html" class="btn btn-outline-primary btn-sm" style="margin-top:var(--space-lg);">View Schedule <i class="fas fa-arrow-right"></i></a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 6: TICKET INFO + BOOKING CTA
+     ============================================================ -->
+<section class="section" id="ticket-info">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label"><i class="fas fa-ticket"></i> Ticket Pricing</span>
+      <h2 class="section-title">Transparent <span>Pricing</span></h2>
+      <p class="section-subtitle">No hidden fees. What you see is what you pay — including booking.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:var(--space-md);margin-bottom:var(--space-5xl);" class="pricing-strip">
+
+      <div class="reveal delay-1" style="text-align:center;padding:var(--space-xl);background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-lg);">
+        <div style="font-size:1.5rem;margin-bottom:8px;color:var(--text-secondary);"><i class="fas fa-ticket"></i></div>
+        <div style="font-weight:700;color:var(--text-primary);font-size:0.9rem;">Standard</div>
+        <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--primary);">$12</div>
+        <div style="font-size:0.75rem;color:var(--text-muted);">Per seat</div>
+      </div>
+      <div class="reveal delay-2" style="text-align:center;padding:var(--space-xl);background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-lg);">
+        <div style="font-size:1.4rem;margin-bottom:8px;color:var(--primary);"><i class="fas fa-film"></i></div>
+        <div style="font-weight:700;color:var(--text-primary);font-size:0.9rem;">IMAX</div>
+        <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--primary);">$19</div>
+        <div style="font-size:0.75rem;color:var(--text-muted);">Per seat</div>
+      </div>
+      <div class="reveal delay-3" style="text-align:center;padding:var(--space-xl);background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-lg);">
+        <div style="font-size:1.4rem;margin-bottom:8px;color:#3b82f6;"><i class="fas fa-water"></i></div>
+        <div style="font-weight:700;color:var(--text-primary);font-size:0.9rem;">4DX</div>
+        <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--primary);">$22</div>
+        <div style="font-size:0.75rem;color:var(--text-muted);">Per seat</div>
+      </div>
+      <div class="reveal delay-4" style="text-align:center;padding:var(--space-xl);background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-lg);">
+        <div style="font-size:1.4rem;margin-bottom:8px;color:var(--secondary);"><i class="fas fa-crown"></i></div>
+        <div style="font-weight:700;color:var(--text-primary);font-size:0.9rem;">VIP</div>
+        <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:var(--secondary);">$35</div>
+        <div style="font-size:0.75rem;color:var(--text-muted);">Per seat</div>
+      </div>
+      <div class="reveal delay-5" style="text-align:center;padding:var(--space-xl);background:var(--gradient-primary);border-radius:var(--radius-lg);">
+        <div style="font-size:1.4rem;margin-bottom:8px;color:#10b981;"><i class="fas fa-gem"></i></div>
+        <div style="font-weight:700;color:#fff;font-size:0.9rem;">Member</div>
+        <div style="font-family:var(--font-display);font-size:1.6rem;font-weight:800;color:#fff;">-20%</div>
+        <div style="font-size:0.75rem;color:rgba(255,255,255,0.7);">All tickets</div>
+      </div>
+
+    </div>
+
+    <div class="reveal" style="background:var(--gradient-primary);border-radius:var(--radius-2xl);padding:var(--space-4xl);text-align:center;position:relative;overflow:hidden;">
+      <div style="position:absolute;inset:0;background:url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMXH6o6CfhuUHEhtPuo92qEQFwBhjnB_yqpgRbezzmesYfIt0gIi00K47_&s=10') center/cover;opacity:0.1;"></div>
+      <div style="position:relative;z-index:2;">
+        <h2 style="color:#fff;margin-bottom:var(--space-sm);">Ready to Book?</h2>
+        <p style="color:rgba(255,255,255,0.85);max-width:440px;margin:0 auto var(--space-2xl);">Choose your film above, pick a showtime, and select your seats. It takes less than 2 minutes.</p>
+        <div class="flex-center gap-lg" style="flex-wrap:wrap;">
+          <a href="membership.html" class="btn btn-gold btn-lg"><i class="fas fa-crown"></i> Join &amp; Save 20%</a>
+          <a href="contact.html" class="btn btn-secondary btn-lg" style="border-color:rgba(255,255,255,0.4);color:#fff;">Group Bookings</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<!-- Booking Confirmation Modal -->
+<div id="booking-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9000;align-items:center;justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:var(--bg-secondary);border-radius:var(--radius-xl);padding:var(--space-3xl);max-width:480px;width:90%;position:relative;border:1px solid var(--border-color);" onclick="event.stopPropagation()">
+    <button onclick="document.getElementById('booking-modal').style.display='none'" style="position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:var(--bg-glass);border:1px solid var(--border-color);color:var(--text-secondary);font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;"><i class="fas fa-times"></i></button>
+    <div style="text-align:center;margin-bottom:var(--space-xl);">
+      <div style="font-size:2rem;margin-bottom:var(--space-md);color:var(--primary);"><i class="fas fa-film"></i></div>
+      <h3 id="booking-title" style="color:var(--text-primary);margin-bottom:var(--space-sm);">Book Tickets</h3>
+      <p style="color:var(--text-muted);font-size:0.9rem;">Select your preferred hall and showtime.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:var(--space-md);">
+      <select style="width:100%;padding:14px 18px;background:var(--bg-glass);border:1.5px solid var(--border-color);border-radius:var(--radius-md);color:var(--text-primary);font-size:0.95rem;outline:none;" aria-label="Select hall">
+        <option>Standard Hall – $12</option>
+        <option>IMAX Hall 1 – $19</option>
+        <option>4DX Hall 2 – $22</option>
+        <option>VIP Hall 3 – $35</option>
+        <option>Dolby Atmos Hall 4 – $16</option>
+      </select>
+      <select style="width:100%;padding:14px 18px;background:var(--bg-glass);border:1.5px solid var(--border-color);border-radius:var(--radius-md);color:var(--text-primary);font-size:0.95rem;outline:none;" aria-label="Select showtime">
+        <option>Today – 2:00 PM</option>
+        <option>Today – 5:15 PM</option>
+        <option>Today – 8:30 PM</option>
+        <option>Today – 11:00 PM</option>
+        <option>Tomorrow – 2:00 PM</option>
+      </select>
+      <div style="display:flex;align-items:center;gap:var(--space-md);">
+        <span style="font-size:0.9rem;color:var(--text-secondary);">Seats:</span>
+        <button onclick="changeSeat(-1)" style="width:36px;height:36px;border-radius:50%;background:var(--bg-glass);border:1px solid var(--border-color);color:var(--text-primary);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;">−</button>
+        <span id="seat-count" style="font-family:var(--font-display);font-weight:700;font-size:1.2rem;color:var(--text-primary);min-width:24px;text-align:center;">2</span>
+        <button onclick="changeSeat(1)" style="width:36px;height:36px;border-radius:50%;background:var(--bg-glass);border:1px solid var(--border-color);color:var(--text-primary);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;">+</button>
+      </div>
+      <button onclick="confirmBooking()" class="btn btn-primary" style="width:100%;justify-content:center;"><i class="fas fa-ticket"></i> Confirm Booking</button>
+      <p style="font-size:0.75rem;color:var(--text-muted);text-align:center;">Booking requires a CineMax account. <a href="login.html" style="color:var(--primary);">Login</a> or <a href="login.html" style="color:var(--primary);">Register</a>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo"><div class="logo-icon">🎬</div><div class="logo-text"><span class="logo-name">CINE<span>MAX</span></span><span class="logo-tagline">Premium Cinemas</span></div></a>
+        <p class="footer-desc">Your ultimate cinematic destination. Experience blockbusters, indie gems, and special screenings in state-of-the-art halls.</p>
+        <div class="social-links">
+          <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="social-link" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+          <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-link" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+          <a href="#" class="social-link" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+      <div class="footer-col"><h4 class="footer-col-title">Quick Links</h4><ul class="footer-links"><li><a href="index.html" class="footer-link">Home</a></li><li><a href="about.html" class="footer-link">About Us</a></li><li><a href="services.html" class="footer-link">Our Services</a></li><li><a href="movies.html" class="footer-link">Now Showing</a></li><li><a href="membership.html" class="footer-link">Membership</a></li><li><a href="contact.html" class="footer-link">Contact Us</a></li></ul></div>
+      <div class="footer-col"><h4 class="footer-col-title">Our Services</h4><ul class="footer-links"><li><a href="services.html" class="footer-link">IMAX Experience</a></li><li><a href="services.html" class="footer-link">4DX Screenings</a></li><li><a href="services.html" class="footer-link">VIP Lounges</a></li><li><a href="services.html" class="footer-link">Private Screenings</a></li><li><a href="services.html" class="footer-link">Online Booking</a></li><li><a href="services.html" class="footer-link">Gift Cards</a></li></ul></div>
+      <div class="footer-col">
+        <h4 class="footer-col-title">Contact Us</h4>
+        <div class="footer-contact-items">
+          <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fas fa-map-marker-alt"></i></div><div class="footer-contact-text"><span>Location</span><p>42 Cinema Boulevard, Downtown District</p></div></div>
+          <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fas fa-phone"></i></div><div class="footer-contact-text"><span>Phone</span><a href="tel:+18005246369">+1 (800) 524-CINE</a></div></div>
+          <div class="footer-contact-item"><div class="footer-contact-icon"><i class="fas fa-envelope"></i></div><div class="footer-contact-text"><span>Email</span><a href="mailto:hello@cinemax.com">hello@cinemax.com</a></div></div>
+        </div>
+        <h4 class="footer-col-title" style="margin-top:1.5rem;">Newsletter</h4>
+        <form class="newsletter-form" onsubmit="return false;"><input type="email" class="newsletter-input" placeholder="Your email address" aria-label="Email for newsletter"><button type="submit" class="newsletter-btn" aria-label="Subscribe"><i class="fas fa-paper-plane"></i></button></form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copyright">&copy; 2026 <span>CineMax</span>. All Rights Reserved.</p>
+      <div class="footer-legal"><a href="#">Privacy Policy</a><a href="#">Terms &amp; Conditions</a><a href="#">Cookie Policy</a><a href="#">Accessibility</a></div>
+    </div>
+  </div>
+</footer>
+
+<button class="back-to-top" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+<script src="assets/js/main.js"></script>
+<script>
+  let seatCount = 2;
+  function changeSeat(d) {
+    seatCount = Math.max(1, Math.min(10, seatCount + d));
+    document.getElementById('seat-count').textContent = seatCount;
+  }
+  function openBooking(title) {
+    document.getElementById('booking-title').textContent = 'Book – ' + title;
+    document.getElementById('booking-modal').style.display = 'flex';
+  }
+  function confirmBooking() {
+    document.getElementById('booking-modal').style.display = 'none';
+    // Use toast from main.js — trigger a custom event or replicate
+    const e = new CustomEvent('cinemax-toast', { detail: { msg: 'Booking confirmed! Check your email for the e-ticket.', type: 'success' } });
+    document.dispatchEvent(e);
+  }
+  document.addEventListener('cinemax-toast', e => {
+    // Fallback inline toast trigger
+    let toast = document.querySelector('.toast');
+    if (!toast) { toast = document.createElement('div'); toast.className = 'toast'; toast.innerHTML = '<i class="fas fa-check-circle" style="color:#10b981"></i><p></p>'; document.body.appendChild(toast); }
+    toast.querySelector('p').textContent = e.detail.msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 4000);
+  });
+  function showToastPublic(msg) {
+    let toast = document.querySelector('.toast');
+    if (!toast) { toast = document.createElement('div'); toast.className = 'toast'; toast.innerHTML = '<i class="fas fa-bell" style="color:var(--primary)"></i><p></p>'; document.body.appendChild(toast); }
+    toast.querySelector('i').className = 'fas fa-bell'; toast.querySelector('i').style.color = 'var(--primary)';
+    toast.querySelector('p').textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 4000);
+  }
+
+  // Genre filter
+  function setFilter(genre, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const cards = document.querySelectorAll('#movies-container .movie-card');
+    let visible = 0;
+    cards.forEach(card => {
+      const matches = genre === 'all' || card.dataset.genre === genre;
+      card.style.display = matches ? '' : 'none';
+      if (matches) visible++;
+    });
+    document.getElementById('no-results').style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  function filterMovies() {
+    const q = document.getElementById('movie-search').value.toLowerCase().trim();
+    const cards = document.querySelectorAll('#movies-container .movie-card');
+    let visible = 0;
+    cards.forEach(card => {
+      const title = card.querySelector('.movie-title') ? card.querySelector('.movie-title').textContent.toLowerCase() : '';
+      const matches = !q || title.includes(q);
+      card.style.display = matches ? '' : 'none';
+      if (matches) visible++;
+    });
+    document.getElementById('no-results').style.display = visible === 0 ? 'block' : 'none';
+    if (q) document.getElementById('movies-grid-section').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  document.getElementById('movie-search').addEventListener('keydown', e => { if (e.key === 'Enter') filterMovies(); });
+</script>
+</body>
+</html>

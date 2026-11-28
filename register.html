@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account | CineMax</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    /* ─── Reset ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.4s, color 0.4s;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    /* ─── Floating controls ─── */
+    .float-controls {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      gap: 8px;
+      z-index: 999;
+    }
+    .rtl .float-controls { right: auto; left: 20px; }
+
+    .fc-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      box-shadow: var(--shadow-sm);
+    }
+    .fc-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* ─── Card ─── */
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 28px 28px;
+      box-shadow: var(--shadow-xl);
+    }
+
+    /* ─── Logo (identical to header .nav-logo) ─── */
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      text-decoration: none;
+      width: 100%;
+    }
+    .auth-logo .logo-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--gradient-primary);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(229, 9, 20, 0.4);
+      transition: transform var(--transition-bounce);
+    }
+    .auth-logo:hover .logo-icon {
+      transform: rotate(-5deg) scale(1.05);
+    }
+    .auth-logo .logo-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+      text-align: left;
+    }
+    .rtl .auth-logo .logo-text {
+      text-align: right;
+    }
+    .auth-logo .logo-name {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 1px;
+    }
+    .auth-logo .logo-name span { color: var(--primary); }
+    .auth-logo .logo-tagline {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* ─── Headings ─── */
+    .auth-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: center;
+      margin-bottom: 3px;
+    }
+    .auth-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    /* ─── Name row ─── */
+    .name-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* ─── Fields ─── */
+    .field { margin-bottom: 11px; }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .input-wrap { position: relative; }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      pointer-events: none;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 9px 38px;
+      background: var(--bg-glass);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-size: 0.83rem;
+      font-family: var(--font-body);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .input-wrap input:focus {
+      border-color: var(--primary);
+      background: var(--bg-glass-hover);
+      box-shadow: 0 0 0 3px rgba(229,9,20,0.1);
+    }
+    .input-wrap input::placeholder { color: var(--text-muted); }
+    .input-wrap input.err { border-color: #e50914 !important; }
+
+    .pw-eye {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 4px;
+      transition: color 0.2s;
+    }
+    .pw-eye:hover { color: var(--text-primary); }
+
+    /* ─── Strength bar ─── */
+    .str-bar { display: flex; gap: 4px; margin-top: 6px; }
+    .str-seg {
+      flex: 1;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--border-color);
+      transition: background 0.25s;
+    }
+    .str-lbl { font-size: 0.7rem; color: var(--text-muted); margin-top: 3px; }
+
+    .field-err {
+      display: none;
+      font-size: 0.7rem;
+      color: #e50914;
+      margin-top: 4px;
+      padding-left: 2px;
+    }
+
+    /* ─── Terms ─── */
+    .terms-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-bottom: 18px;
+      margin-top: 4px;
+    }
+    .terms-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .terms-row label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      line-height: 1.55;
+    }
+    .terms-row a { color: var(--primary); font-weight: 600; text-decoration: none; }
+    .terms-row a:hover { opacity: 0.8; }
+
+    /* ─── Submit ─── */
+    .auth-btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--gradient-primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 18px rgba(229,9,20,0.35);
+    }
+    .auth-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(229,9,20,0.45); }
+    .auth-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+    /* ─── Divider ─── */
+    .or-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .or-row::before, .or-row::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-color);
+    }
+    .or-row span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: var(--font-display);
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    /* ─── Social ─── */
+    .social-stack { display: flex; flex-direction: column; gap: 10px; }
+
+    .social-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-glass);
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s;
+    }
+    .social-btn:hover {
+      background: var(--bg-glass-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+    .social-btn img { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* ─── Switch line ─── */
+    .auth-switch {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 20px;
+    }
+    .auth-switch a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .auth-switch a:hover { opacity: 0.8; }
+
+    /* ─── Toast ─── */
+    .cx-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      min-width: 260px;
+      max-width: 340px;
+      padding: 13px 18px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      box-shadow: var(--shadow-xl);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transform: translateY(64px);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .cx-toast.show { transform: translateY(0); opacity: 1; }
+    .cx-toast p { font-size: 0.85rem; color: var(--text-primary); line-height: 1.4; }
+    .rtl .cx-toast { right: auto; left: 24px; border-left: none; border-right: 4px solid var(--primary); }
+
+    @media (max-width: 480px) {
+      .auth-card { padding: 22px 16px; border-radius: 14px; }
+      .name-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top-right controls -->
+<div class="float-controls">
+  <button class="fc-btn" data-theme-toggle title="Dark / Light Mode" aria-label="Toggle theme">
+    <i class="fas fa-sun"></i>
+  </button>
+  <button class="fc-btn" data-direction-toggle title="LTR / RTL" aria-label="Toggle direction">
+    <i class="fas fa-exchange-alt"></i>
+  </button>
+</div>
+
+<!-- Auth Card -->
+<div class="auth-card">
+
+  <!-- Logo -->
+  <a href="index.html" class="auth-logo">
+    <div class="logo-icon"><i class="fas fa-film"></i></div>
+    <div class="logo-text">
+      <span class="logo-name">CINE<span>MAX</span></span>
+      <span class="logo-tagline">Premium Cinemas</span>
+    </div>
+  </a>
+
+  <h2 class="auth-title">Create Your Account <i class="fas fa-film" style="color:var(--primary);"></i></h2>
+  <p class="auth-sub">Free forever — no credit card required</p>
+
+  <form id="reg-form" novalidate onsubmit="doRegister(event)">
+
+    <!-- Name row -->
+    <div class="name-row">
+      <div class="field">
+        <label class="field-label" for="r-fname">First Name</label>
+        <div class="input-wrap">
+          <i class="fas fa-user input-icon"></i>
+          <input type="text" id="r-fname" placeholder="John" autocomplete="given-name" required>
+        </div>
+        <span class="field-err" id="re-fname"></span>
+      </div>
+      <div class="field">
+        <label class="field-label" for="r-lname">Last Name</label>
+        <div class="input-wrap">
+          <i class="fas fa-user input-icon"></i>
+          <input type="text" id="r-lname" placeholder="Smith" autocomplete="family-name" required>
+        </div>
+        <span class="field-err" id="re-lname"></span>
+      </div>
+    </div>
+
+    <!-- Email -->
+    <div class="field">
+      <label class="field-label" for="r-email">Email Address</label>
+      <div class="input-wrap">
+        <i class="fas fa-envelope input-icon"></i>
+        <input type="email" id="r-email" placeholder="your@email.com" autocomplete="email" required>
+      </div>
+      <span class="field-err" id="re-email"></span>
+    </div>
+
+    <!-- Phone -->
+    <div class="field">
+      <label class="field-label" for="r-phone">
+        Phone <span style="color:var(--text-muted);font-weight:400;">(optional)</span>
+      </label>
+      <div class="input-wrap">
+        <i class="fas fa-phone input-icon"></i>
+        <input type="tel" id="r-phone" placeholder="+1 (555) 000-0000" autocomplete="tel">
+      </div>
+    </div>
+
+    <!-- Password -->
+    <div class="field">
+      <label class="field-label" for="r-pw">Password</label>
+      <div class="input-wrap">
+        <i class="fas fa-lock input-icon"></i>
+        <input type="password" id="r-pw" placeholder="Min. 8 characters" autocomplete="new-password" required
+               style="padding-right:42px;" oninput="checkStr(this.value)">
+        <button type="button" class="pw-eye" onclick="togglePw('r-pw',this)" aria-label="Show password">
+          <i class="fas fa-eye"></i>
+        </button>
+      </div>
+      <span class="field-err" id="re-pw"></span>
+      <div class="str-bar">
+        <div class="str-seg" id="ss1"></div>
+        <div class="str-seg" id="ss2"></div>
+        <div class="str-seg" id="ss3"></div>
+        <div class="str-seg" id="ss4"></div>
+      </div>
+      <div class="str-lbl" id="str-lbl"></div>
+    </div>
+
+    <!-- Confirm -->
+    <div class="field">
+      <label class="field-label" for="r-confirm">Confirm Password</label>
+      <div class="input-wrap">
+        <i class="fas fa-lock input-icon"></i>
+        <input type="password" id="r-confirm" placeholder="Repeat password" autocomplete="new-password" required
+               style="padding-right:42px;">
+        <button type="button" class="pw-eye" onclick="togglePw('r-confirm',this)" aria-label="Show password">
+          <i class="fas fa-eye"></i>
+        </button>
+      </div>
+      <span class="field-err" id="re-confirm"></span>
+    </div>
+
+    <!-- Terms -->
+    <div class="terms-row">
+      <input type="checkbox" id="r-terms" required>
+      <label for="r-terms">
+        I agree to CineMax's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+      </label>
+    </div>
+
+    <button type="submit" class="auth-btn" id="reg-btn">
+      <i class="fas fa-id-card"></i> Create Free Account
+    </button>
+
+  </form>
+
+  <div class="or-row"><span>or sign up with</span></div>
+
+  <div class="social-stack">
+    <button class="social-btn" onclick="socialAuth('Google')">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+      Continue with Google
+    </button>
+    <button class="social-btn" onclick="socialAuth('Apple')">
+      <i class="fab fa-apple" style="font-size:1.1rem;"></i>
+      Continue with Apple
+    </button>
+  </div>
+
+  <p class="auth-switch">
+    Already have an account? <a href="login.html">Sign in</a>
+  </p>
+
+</div><!-- end .auth-card -->
+
+<!-- Toast -->
+<div class="cx-toast" id="cx-toast">
+  <i id="cx-icon" class="fas fa-check-circle" style="font-size:1.1rem;flex-shrink:0;"></i>
+  <p id="cx-msg"></p>
+</div>
+
+<script src="assets/js/main.js"></script>
+<script>
+  /* password toggle */
+  function togglePw(id, btn) {
+    const inp = document.getElementById(id);
+    const hidden = inp.type === 'password';
+    inp.type = hidden ? 'text' : 'password';
+    btn.querySelector('i').className = hidden ? 'fas fa-eye-slash' : 'fas fa-eye';
+  }
+
+  /* strength checker */
+  function checkStr(val) {
+    const segs  = ['ss1','ss2','ss3','ss4'].map(i => document.getElementById(i));
+    const lbl   = document.getElementById('str-lbl');
+    let s = 0;
+    if (val.length >= 8)          s++;
+    if (/[A-Z]/.test(val))        s++;
+    if (/[0-9]/.test(val))        s++;
+    if (/[^A-Za-z0-9]/.test(val)) s++;
+    const cols  = ['#e50914','#f5a623','#3b82f6','#10b981'];
+    const lbls  = ['Weak','Fair','Good','Strong'];
+    segs.forEach((el,i) => { el.style.background = i < s ? cols[s-1] : 'var(--border-color)'; });
+    lbl.textContent = s > 0 ? lbls[s-1] : '';
+    lbl.style.color = s > 0 ? cols[s-1] : 'var(--text-muted)';
+  }
+
+  /* field error helper */
+  function fieldErr(errId, inputEl, msg) {
+    const el = document.getElementById(errId);
+    el.textContent = msg;
+    el.style.display = 'block';
+    if (inputEl) inputEl.classList.add('err');
+  }
+
+  /* clear errors */
+  function clearErrs() {
+    ['re-fname','re-lname','re-email','re-pw','re-confirm'].forEach(id => {
+      document.getElementById(id).style.display = 'none';
+    });
+    ['r-fname','r-lname','r-email','r-pw','r-confirm'].forEach(id => {
+      document.getElementById(id).classList.remove('err');
+    });
+  }
+
+  /* register submit */
+  function doRegister(e) {
+    e.preventDefault();
+    clearErrs();
+
+    const fname   = document.getElementById('r-fname');
+    const lname   = document.getElementById('r-lname');
+    const email   = document.getElementById('r-email');
+    const pw      = document.getElementById('r-pw');
+    const confirm = document.getElementById('r-confirm');
+    const terms   = document.getElementById('r-terms');
+    let ok = true;
+
+    if (!fname.value.trim())
+      { fieldErr('re-fname', fname, 'First name is required.'); ok = false; }
+
+    if (!lname.value.trim())
+      { fieldErr('re-lname', lname, 'Last name is required.'); ok = false; }
+
+    if (!email.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value))
+      { fieldErr('re-email', email, 'Enter a valid email address.'); ok = false; }
+
+    if (!pw.value || pw.value.length < 8)
+      { fieldErr('re-pw', pw, 'Password must be at least 8 characters.'); ok = false; }
+
+    if (pw.value && confirm.value !== pw.value)
+      { fieldErr('re-confirm', confirm, 'Passwords do not match.'); ok = false; }
+
+    if (!terms.checked)
+      { toast('Please accept the Terms of Service to continue.', 'error'); ok = false; }
+
+    if (!ok) return;
+
+    const btn = document.getElementById('reg-btn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account…';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.innerHTML = '<i class="fas fa-id-card"></i> Create Free Account';
+      btn.disabled = false;
+      toast('Account created! Welcome to CineMax <i class="fas fa-film"></i> (Demo mode)', 'success');
+    }, 1800);
+  }
+
+  /* social */
+  function socialAuth(p) {
+    toast(`${p} sign-up requires backend OAuth. (Demo mode)`, 'info');
+  }
+
+  /* toast */
+  let tt;
+  function toast(msg, type) {
+    const el   = document.getElementById('cx-toast');
+    const icon = document.getElementById('cx-icon');
+    document.getElementById('cx-msg').textContent = msg;
+    icon.className = type === 'error' ? 'fas fa-exclamation-circle'
+                   : type === 'info'  ? 'fas fa-info-circle'
+                   : 'fas fa-check-circle';
+    icon.style.color = type === 'error' ? '#e50914' : type === 'info' ? '#3b82f6' : '#10b981';
+    el.classList.add('show');
+    clearTimeout(tt);
+    tt = setTimeout(() => el.classList.remove('show'), 4000);
+  }
+</script>
+</body>
+</html>

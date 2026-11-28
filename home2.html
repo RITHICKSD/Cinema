@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineMax | Cinematic Experience – Home 2</title>
+  <meta name="description" content="CineMax Home 2 – A different perspective on cinema. Discover immersive halls, exclusive premieres, and unforgettable experiences.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    /* Home 2 specific styles */
+    .h2-hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .h2-hero-slides {
+      position: absolute;
+      inset: 0;
+    }
+
+    .h2-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+
+    .h2-slide.active { opacity: 1; }
+
+    .h2-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, rgba(10,10,15,0.95) 40%, rgba(10,10,15,0.3) 100%);
+    }
+
+    .h2-hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+
+    .ticker {
+      background: rgba(229,9,20,0.95);
+      padding: 10px 0;
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .ticker-inner {
+      display: flex;
+      gap: 48px;
+      white-space: nowrap;
+      animation: tickerScroll 25s linear infinite;
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.9);
+      flex-shrink: 0;
+    }
+
+    .ticker-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.6);
+    }
+
+    .experience-card {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      cursor: pointer;
+      aspect-ratio: 3/4;
+      transition: all 0.4s ease;
+    }
+
+    /* IMAX full-width card */
+    .experience-card-wide {
+      aspect-ratio: unset;
+      height: 380px;
+      width: 100%;
+      margin-bottom: var(--space-lg);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.4s ease;
+    }
+
+    .experience-card-wide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .experience-card-wide:hover img { transform: scale(1.04); }
+    .experience-card-wide:hover { box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+
+    /* 4-card sub-grid */
+    .exp-sub-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .exp-sub-grid .experience-card { aspect-ratio: 3/4; min-height: 220px; }
+
+    .experience-card:hover {
+      transform: scale(1.03);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+
+    .experience-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .experience-card:hover img {
+      transform: scale(1.08);
+    }
+
+    .experience-card-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: var(--space-xl);
+      background: linear-gradient(to top, rgba(10,10,15,0.98) 0%, transparent 100%);
+    }
+
+    .experience-card-label {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .h2-promo {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .h2-promo-img {
+      position: relative;
+      min-height: 350px;
+    }
+
+    .h2-promo-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .h2-promo-content {
+      padding: var(--space-3xl);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: var(--space-lg);
+      position: relative;
+      padding-bottom: var(--space-xl);
+    }
+
+    .timeline-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 19px;
+      top: 40px;
+      bottom: 0;
+      width: 2px;
+      background: var(--border-color);
+    }
+
+    .rtl .timeline-item:not(:last-child)::after {
+      left: auto;
+      right: 19px;
+    }
+
+    .timeline-dot {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 768px) {
+      .h2-promo { grid-template-columns: 1fr; }
+      .h2-promo-img { min-height: 220px; }
+      .h2-hero-overlay { background: linear-gradient(to bottom, rgba(10,10,15,0.9) 0%, rgba(10,10,15,0.7) 100%); }
+      .exp-sub-grid { grid-template-columns: repeat(2, 1fr); }
+      .experience-card-wide { height: 240px; }
+    }
+    @media (max-width: 480px) {
+      .exp-sub-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="nav-overlay"></div>
+
+<!-- HEADER -->
+<header class="site-header" id="site-header">
+  <div class="nav-wrapper">
+    <a href="index.html" class="nav-logo">
+      <div class="logo-icon"><i class="fas fa-film"></i></div>
+      <div class="logo-text">
+        <span class="logo-name">CINE<span>MAX</span></span>
+        <span class="logo-tagline">Premium Cinemas</span>
+      </div>
+    </a>
+
+    <ul class="nav-menu" id="nav-menu">
+      <li class="nav-item">
+        <a href="index.html" class="nav-link" data-page="home2.html">
+          Home <i class="fas fa-chevron-down nav-arrow"></i>
+        </a>
+        <div class="nav-dropdown">
+          <a href="index.html" class="dropdown-link" data-page="index.html"><i class="fas fa-home"></i> Home 1 – Classic</a>
+          <a href="home2.html" class="dropdown-link" data-page="home2.html"><i class="fas fa-film"></i> Home 2 – Cinematic</a>
+        </div>
+      </li>
+      <li class="nav-item"><a href="about.html" class="nav-link" data-page="about.html">About</a></li>
+      <li class="nav-item"><a href="services.html" class="nav-link" data-page="services.html">Services</a></li>
+      <li class="nav-item"><a href="movies.html" class="nav-link" data-page="movies.html">Now Showing</a></li>
+      <li class="nav-item"><a href="membership.html" class="nav-link" data-page="membership.html">Membership</a></li>
+      <li class="nav-item"><a href="contact.html" class="nav-link" data-page="contact.html">Contact</a></li>
+      <li class="nav-item">
+        <a href="#" class="nav-link">Dashboard <i class="fas fa-chevron-down nav-arrow"></i></a>
+        <div class="nav-dropdown">
+          <a href="user-dashboard.html" class="dropdown-link"><i class="fas fa-gauge"></i> User Dashboard</a>
+          <a href="admin-dashboard.html" class="dropdown-link"><i class="fas fa-gauge-high"></i> Admin Dashboard</a>
+        </div>
+      </li>
+      <li class="nav-item mobile-login" style="display:none;">
+        <a href="login.html" class="btn btn-primary" style="width:100%;justify-content:center;"><i class="fas fa-sign-in-alt"></i> Login</a>
+      </li>
+    </ul>
+
+    <div class="nav-controls">
+      <button class="ctrl-btn" data-theme-toggle title="Toggle Dark/Light Mode"><i class="fas fa-sun"></i></button>
+      <button class="ctrl-btn" data-direction-toggle title="Toggle RTL/LTR"><i class="fas fa-exchange-alt"></i></button>
+      <a href="login.html" class="btn-login"><i class="fas fa-sign-in-alt"></i> Login</a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle Navigation"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================================================
+     SECTION 1: CINEMATIC SLIDER HERO
+     ============================================================ -->
+<section class="h2-hero" id="h2-hero">
+
+  <!-- Background Slides -->
+  <div class="h2-hero-slides">
+    <div class="h2-slide active" style="background-image:url('https://i.ytimg.com/vi/wEXj0NMC4Ok/maxresdefault.jpg');"></div>
+    <div class="h2-slide" style="background-image:url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMXH6o6CfhuUHEhtPuo92qEQFwBhjnB_yqpgRbezzmesYfIt0gIi00K47_&s=10');"></div>
+    <div class="h2-slide" style="background-image:url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU8uR6pHTRWNfmB5s_ZfM40dh7eliocAGYMKB3XDYLkVbdTXO0BMmBjAA&s=10');"></div>
+  </div>
+
+  <div class="h2-hero-overlay"></div>
+
+  <div class="h2-hero-content" style="padding-top:var(--header-height);">
+    <div class="container">
+      <div style="max-width:700px;">
+
+        <div class="flex gap-sm reveal" style="margin-bottom:var(--space-xl);flex-wrap:wrap;">
+          <span class="badge badge-primary"><i class="fas fa-certificate"></i> 4DX Certified</span>
+          <span class="badge badge-gold"><i class="fas fa-award"></i> Best Theater 2025</span>
+          <span class="badge badge-blue"><i class="fas fa-film"></i> IMAX Premier Partner</span>
+        </div>
+
+        <h1 class="reveal delay-1" style="color:#fff;font-size:clamp(2.8rem,6vw,5.5rem);line-height:1.05;">
+          Not Just a Movie.<br>
+          <span style="color:var(--primary);">An Experience.</span>
+        </h1>
+
+        <p class="reveal delay-2" style="color:rgba(255,255,255,0.75);font-size:1.2rem;max-width:540px;margin:var(--space-xl) 0;">
+          Redefining cinema with premium tech, legendary service, and a passion for the art of film.
+        </p>
+
+        <!-- CTA Row -->
+        <div class="flex gap-lg reveal delay-3" style="flex-wrap:wrap;align-items:center;">
+          <a href="movies.html" class="btn btn-primary btn-lg"><i class="fas fa-film"></i> Now Showing</a>
+          <div class="flex gap-md" style="align-items:center;">
+            <div class="play-btn" onclick="document.getElementById('trailer-modal').style.display='flex';">
+              <i class="fas fa-play" style="margin-left:3px;"></i>
+            </div>
+            <div>
+              <div style="color:#fff;font-weight:600;font-size:0.9rem;">Watch Trailer</div>
+              <div style="color:rgba(255,255,255,0.5);font-size:0.8rem;">2m 15s</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide Indicators -->
+        <div class="flex gap-sm reveal delay-4" style="margin-top:var(--space-3xl);" id="slide-dots">
+          <button class="slide-dot active" data-slide="0" style="width:32px;height:4px;border-radius:2px;background:var(--primary);border:none;cursor:pointer;transition:all 0.3s;"></button>
+          <button class="slide-dot" data-slide="1" style="width:12px;height:4px;border-radius:2px;background:rgba(255,255,255,0.3);border:none;cursor:pointer;transition:all 0.3s;"></button>
+          <button class="slide-dot" data-slide="2" style="width:12px;height:4px;border-radius:2px;background:rgba(255,255,255,0.3);border:none;cursor:pointer;transition:all 0.3s;"></button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Ticket Ticker -->
+  <div class="ticker">
+    <div class="ticker-inner">
+      <span class="ticker-item"><i class="fas fa-film"></i> Starfield Odyssey</span>
+      <span class="ticker-dot"></span>
+      <span class="ticker-item"><i class="fas fa-film"></i> Neon Horizon</span>
+      <span class="ticker-dot"></span>
+      <span class="ticker-item"><i class="fas fa-film"></i> The Last Reel</span>
+      <span class="ticker-dot"></span>
+      <span class="ticker-item"><i class="fas fa-film"></i> Midnight Carnival</span>
+      <span class="ticker-dot"></span>
+      <span class="ticker-item"><i class="fas fa-film"></i> Echoes of Tomorrow</span>
+      <span class="ticker-dot"></span>
+      <span class="ticker-item"><i class="fas fa-film"></i> Iron Dynasty</span>
+      <span class="ticker-dot"></span>
+      <span class="ticker-item"><i class="fas fa-film"></i> Aurora Rising</span>
+      <span class="ticker-dot"></span>
+      <!-- repeat for smooth loop -->
+      <span class="ticker-item"><i class="fas fa-film"></i> Starfield Odyssey</span>
+      <span class="ticker-dot"></span>
+      <span class="ticker-item"><i class="fas fa-film"></i> Neon Horizon</span>
+      <span class="ticker-dot"></span>
+      <span class="ticker-item"><i class="fas fa-film"></i> The Last Reel</span>
+      <span class="ticker-dot"></span>
+      <span class="ticker-item"><i class="fas fa-film"></i> Midnight Carnival</span>
+    </div>
+  </div>
+
+</section>
+
+<!-- Trailer Modal -->
+<div id="trailer-modal" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:9000;align-items:center;justify-content:center;">
+  <div style="background:var(--bg-secondary);border-radius:var(--radius-xl);padding:var(--space-xl);max-width:700px;width:90%;position:relative;" onclick="event.stopPropagation()">
+    <button onclick="document.getElementById('trailer-modal').style.display='none'" style="position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:var(--bg-glass);border:1px solid var(--border-color);color:var(--text-secondary);font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;"><i class="fas fa-times"></i></button>
+    <div style="background:var(--bg-elevated);border-radius:var(--radius-lg);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;margin-top:var(--space-lg);">
+      <div style="text-align:center;">
+        <div style="font-size:2.5rem;margin-bottom:var(--space-md);color:var(--primary);"><i class="fas fa-film"></i></div>
+        <p style="color:var(--text-muted);font-size:0.9rem;">Trailer playback requires a live backend integration.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SECTION 2: EXPERIENCE TYPES (VISUAL GRID)
+     ============================================================ -->
+<section class="section bg-dark-alt" id="experience-types">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label"><i class="fas fa-vr-cardboard"></i> Cinema Technology</span>
+      <h2 class="section-title">Pick Your <span>Perfect</span> Experience</h2>
+      <p class="section-subtitle">Every format tells the story differently. Choose the one that moves you.</p>
+    </div>
+
+    <div id="exp-grid">
+      <!-- IMAX - Full width horizontal top row -->
+      <div class="experience-card experience-card-wide reveal delay-1">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDuuujiFoYX3KDYODynZ8lqsj6d4CeaoTOLdy-rSrqHYjo9XRBi4RhrTY&s=10" alt="IMAX" style="width:100%;height:100%;object-fit:cover;">
+        <div class="experience-card-info">
+          <span class="experience-card-label" style="background:var(--gradient-primary);color:#fff;">IMAX</span>
+          <h3 style="color:#fff;font-size:1.6rem;">Giant Screen. Total Immersion.</h3>
+          <p style="color:rgba(255,255,255,0.75);font-size:0.95rem;margin-top:6px;max-width:600px;">10x larger than standard screens — dual 4K laser projection, 26-metre screen width, and 12-channel audio that fills every corner.</p>
+        </div>
+      </div>
+
+      <!-- 4 smaller cards below -->
+      <div class="exp-sub-grid">
+
+        <div class="experience-card reveal delay-2">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSyTQlLNmnncZ8euSYh9AtYjmDR-kvqeJn5XigOcOGzZ-mfz8awIvHkP_N9&s=10" alt="4DX" style="width:100%;height:100%;object-fit:cover;">
+          <div class="experience-card-info">
+            <span class="experience-card-label" style="background:var(--gradient-gold);color:#0a0a0f;">4DX</span>
+            <h3 style="color:#fff;font-size:1.1rem;">Feel Every Scene.</h3>
+            <p style="color:rgba(255,255,255,0.65);font-size:0.8rem;">Motion seats, rain, wind, lightning effects.</p>
+          </div>
+        </div>
+
+        <div class="experience-card reveal delay-3">
+          <img src="https://assets-in.bmscdn.com/moviesmaster/assets/pics/shared_image_(2)_1770871567604.jpg" alt="VIP" style="width:100%;height:100%;object-fit:cover;">
+          <div class="experience-card-info">
+            <span class="experience-card-label" style="background:linear-gradient(135deg,#9b59b6,#6c3483);color:#fff;">VIP</span>
+            <h3 style="color:#fff;font-size:1.1rem;">Cinema Redefined.</h3>
+            <p style="color:rgba(255,255,255,0.65);font-size:0.8rem;">Recliner seats, in-seat dining, butler service.</p>
+          </div>
+        </div>
+
+        <div class="experience-card reveal delay-4">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzqAhBQdWa9E6aovYG0WlFAbdwhOGBldEHaWujpA5lVAfJ3tueaQrL2WA&s=10" alt="Dolby" style="width:100%;height:100%;object-fit:cover;">
+          <div class="experience-card-info">
+            <span class="experience-card-label" style="background:linear-gradient(135deg,#2980b9,#1a5276);color:#fff;">Dolby Atmos</span>
+            <h3 style="color:#fff;font-size:1.1rem;">Audio Perfection.</h3>
+            <p style="color:rgba(255,255,255,0.65);font-size:0.8rem;">64-channel overhead surround sound.</p>
+          </div>
+        </div>
+
+        <div class="experience-card reveal delay-5">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSALL-KBMQ6E72BOcNxFdNfHjuJB32CUHXfXsQoUt8muFA2YaVlv-3KPZuz&s=10" alt="Private" style="width:100%;height:100%;object-fit:cover;">
+          <div class="experience-card-info">
+            <span class="experience-card-label" style="background:linear-gradient(135deg,#16a085,#0a5e4f);color:#fff;">Private</span>
+            <h3 style="color:#fff;font-size:1.1rem;">Your Hall. Your Rules.</h3>
+            <p style="color:rgba(255,255,255,0.65);font-size:0.8rem;">Rent an entire hall for events &amp; parties.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 3: FEATURED FILM + PROMO
+     ============================================================ -->
+<section class="section" id="featured-film">
+  <div class="container">
+    <div class="h2-promo reveal">
+      <div class="h2-promo-img">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMXH6o6CfhuUHEhtPuo92qEQFwBhjnB_yqpgRbezzmesYfIt0gIi00K47_&s=10" alt="Featured Movie">
+        <div style="position:absolute;inset:0;background:linear-gradient(to right, transparent 60%, var(--bg-secondary) 100%);"></div>
+        <div style="position:absolute;top:var(--space-xl);left:var(--space-xl);">
+          <span class="badge badge-primary" style="font-size:0.8rem;padding:8px 16px;"><i class="fas fa-fire"></i> Featured</span>
+        </div>
+      </div>
+      <div class="h2-promo-content">
+        <span class="section-label">Featured Film of the Week</span>
+        <h2 class="section-title" style="font-size:clamp(1.8rem,3vw,2.5rem);">Starfield <span>Odyssey</span></h2>
+        <div class="flex gap-md" style="margin-bottom:var(--space-lg);flex-wrap:wrap;">
+          <span class="badge badge-gold"><i class="fas fa-star"></i> 8.9 / 10</span>
+          <span style="font-size:0.85rem;color:var(--text-muted);">Sci-Fi • Action</span>
+          <span style="font-size:0.85rem;color:var(--text-muted);">2h 22m</span>
+          <span class="badge badge-green">PG-13</span>
+        </div>
+        <p style="color:var(--text-secondary);line-height:1.8;margin-bottom:var(--space-xl);font-size:0.95rem;">
+          A visionary space epic that takes humanity to the edges of the cosmos. With stunning IMAX cinematography and a score by Hans Zimmer, Starfield Odyssey is the film of the decade.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:var(--space-sm);margin-bottom:var(--space-xl);">
+          <div style="display:flex;gap:var(--space-sm);font-size:0.875rem;"><strong style="color:var(--text-primary);min-width:80px;">Director:</strong><span style="color:var(--text-muted);">Christopher Holt</span></div>
+          <div style="display:flex;gap:var(--space-sm);font-size:0.875rem;"><strong style="color:var(--text-primary);min-width:80px;">Cast:</strong><span style="color:var(--text-muted);">Ethan Morgan, Zoe Sullivan, Marcus Rhodes</span></div>
+          <div style="display:flex;gap:var(--space-sm);font-size:0.875rem;"><strong style="color:var(--text-primary);min-width:80px;">Showtimes:</strong><span style="color:var(--text-muted);">2:00 PM • 5:15 PM • 8:30 PM • 11:45 PM</span></div>
+        </div>
+        <div class="flex gap-md" style="flex-wrap:wrap;">
+          <a href="movies.html" class="btn btn-primary"><i class="fas fa-ticket"></i> Book Tickets</a>
+          <a href="movies.html" class="btn btn-secondary"><i class="fas fa-play"></i> Trailer</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 4: FOOD & ENTERTAINMENT
+     ============================================================ -->
+<section class="section bg-dark-alt section-pattern" id="dining">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label"><i class="fas fa-martini-glass"></i> Dine &amp; Unwind</span>
+      <h2 class="section-title">Cinema &amp; <span>Cuisine</span> Combined</h2>
+      <p class="section-subtitle">Upgrade your movie night with gourmet food, craft drinks, and an ambience you won't forget.</p>
+    </div>
+
+    <div class="grid-3">
+
+      <div class="card reveal delay-1" style="overflow:hidden;">
+        <div style="position:relative;overflow:hidden;">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSm1IZl-VgDYllX9O3A1nXO9RdsFJMPS7ikTcjM-q-tVY49RsaF-9JHBE1_&s=10" alt="Gourmet Food" style="width:100%;height:220px;object-fit:cover;transition:transform 0.4s ease;">
+        </div>
+        <div style="padding:var(--space-xl);">
+          <div class="feature-icon" style="margin-bottom:var(--space-md);"><i class="fas fa-utensils"></i></div>
+          <h3 class="feature-title">Gourmet Kitchen</h3>
+          <p class="feature-desc" style="margin-bottom:var(--space-lg);">Artisan burgers, flatbread pizzas, Asian fusion bites, and seasonal chef specials — all delivered to your seat.</p>
+          <a href="services.html" class="btn btn-outline-primary btn-sm">View Menu <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <div class="card reveal delay-2" style="overflow:hidden;">
+        <div style="position:relative;overflow:hidden;">
+          <img src="https://images.pexels.com/photos/14356408/pexels-photo-14356408.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Craft Cocktails" style="width:100%;height:220px;object-fit:cover;transition:transform 0.4s ease;">
+        </div>
+        <div style="padding:var(--space-xl);">
+          <div class="feature-icon" style="margin-bottom:var(--space-md);"><i class="fas fa-wine-glass"></i></div>
+          <h3 class="feature-title">Craft Bar</h3>
+          <p class="feature-desc" style="margin-bottom:var(--space-lg);">Signature cocktails, premium spirits, fine wine, local craft beers, and mocktails crafted by expert mixologists.</p>
+          <a href="services.html" class="btn btn-outline-primary btn-sm">View Drinks <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <div class="card reveal delay-3" style="overflow:hidden;">
+        <div style="position:relative;overflow:hidden;">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQvFp57e1WDYzw2bS9VNrT0y3J5Rtmy5EYkAZqlrde657Sixx6VrOlUzCs&s=10" alt="Popcorn & Snacks" style="width:100%;height:220px;object-fit:cover;transition:transform 0.4s ease;">
+        </div>
+        <div style="padding:var(--space-xl);">
+          <div class="feature-icon" style="margin-bottom:var(--space-md);"><i class="fas fa-seedling"></i></div>
+          <h3 class="feature-title">Classic Snacks</h3>
+          <p class="feature-desc" style="margin-bottom:var(--space-lg);">Freshly popped gourmet popcorn in 12 flavours, giant nachos, hot dogs, and CineMax's legendary candy bar.</p>
+          <a href="services.html" class="btn btn-outline-primary btn-sm">View Snacks <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 5: MILESTONES / TIMELINE
+     ============================================================ -->
+<section class="section" id="milestones">
+  <div class="container">
+    <div class="grid-2" style="align-items:center;gap:var(--space-4xl);">
+
+      <div class="reveal-left">
+        <span class="section-label"><i class="fas fa-clock-rotate-left"></i> Our Journey</span>
+        <h2 class="section-title">25 Years of <span>Cinematic</span> Legacy</h2>
+        <p style="margin-bottom:var(--space-3xl);">From a single-screen theater to a 12-hall premium multiplex, our story is one of passion, innovation, and an unbreakable love for cinema.</p>
+
+        <div class="faq-group" style="display:flex;flex-direction:column;">
+
+          <div class="timeline-item">
+            <div class="timeline-dot"><i class="fas fa-flag"></i></div>
+            <div>
+              <div style="font-weight:700;color:var(--text-primary);margin-bottom:4px;">1998 — The Beginning</div>
+              <p style="font-size:0.9rem;color:var(--text-muted);">CineMax opens its first 2-screen location downtown with 400 seats and a dream.</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot"><i class="fas fa-expand"></i></div>
+            <div>
+              <div style="font-weight:700;color:var(--text-primary);margin-bottom:4px;">2006 — Expansion</div>
+              <p style="font-size:0.9rem;color:var(--text-muted);">We grow to 6 halls and introduce digital projection across all screens.</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot"><i class="fas fa-vr-cardboard"></i></div>
+            <div>
+              <div style="font-weight:700;color:var(--text-primary);margin-bottom:4px;">2014 — IMAX Launch</div>
+              <p style="font-size:0.9rem;color:var(--text-muted);">Became the first theater in the region to operate a certified IMAX screen.</p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-dot"><i class="fas fa-star"></i></div>
+            <div>
+              <div style="font-weight:700;color:var(--text-primary);margin-bottom:4px;">2023 — 12-Hall Multiplex</div>
+              <p style="font-size:0.9rem;color:var(--text-muted);">Complete rebuild into a world-class 12-hall multiplex with 4DX, VIP suites, and gourmet dining.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="reveal-right">
+        <div style="position:relative;">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTrNImhGF7NxMxiEJ9PUgIuVkqVe-k_F3J8aRP8C-dbhUJf2nHCaQPKTY&s=10" alt="Cinema Evolution" style="width:100%;border-radius:var(--radius-xl);object-fit:cover;aspect-ratio:4/3;">
+          <div style="position:absolute;bottom:var(--space-xl);right:var(--space-xl);background:var(--gradient-primary);padding:var(--space-xl);border-radius:var(--radius-lg);box-shadow:0 16px 48px rgba(229,9,20,0.4);">
+            <div style="font-family:var(--font-display);font-size:2.5rem;font-weight:800;color:#fff;line-height:1;">25</div>
+            <div style="color:rgba(255,255,255,0.8);font-size:0.8rem;letter-spacing:1px;text-transform:uppercase;">Years of Cinema</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SECTION 6: MEMBERSHIP PROMO + CTA
+     ============================================================ -->
+<section class="section bg-dark-alt" id="h2-cta">
+  <div class="container">
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--space-xl);margin-bottom:var(--space-5xl);">
+
+      <div class="feature-card reveal delay-1" style="text-align:center;border-top:3px solid var(--primary);">
+        <div class="feature-icon" style="margin:0 auto var(--space-lg);"><i class="fas fa-bolt"></i></div>
+        <h3 class="feature-title">CineMax Standard</h3>
+        <div style="font-family:var(--font-display);font-size:2.5rem;font-weight:800;color:var(--primary);margin:var(--space-sm) 0;">FREE</div>
+        <p class="feature-desc" style="margin-bottom:var(--space-lg);">Online booking, standard seats, member discounts on select days.</p>
+        <a href="membership.html" class="btn btn-outline-primary btn-sm" style="display:inline-flex;">Get Started</a>
+      </div>
+
+      <div class="feature-card reveal delay-2" style="text-align:center;background:var(--gradient-primary);border:none;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:0;right:0;background:var(--accent);color:#0a0a0f;font-size:0.65rem;font-weight:700;letter-spacing:1px;padding:5px 14px;border-radius:0 var(--radius-lg) 0 var(--radius-sm);text-transform:uppercase;">Popular</div>
+        <div class="feature-icon" style="margin:0 auto var(--space-lg);background:rgba(255,255,255,0.15);color:#fff;"><i class="fas fa-crown"></i></div>
+        <h3 class="feature-title" style="color:#fff;">CineMax Gold</h3>
+        <div style="font-family:var(--font-display);font-size:2.5rem;font-weight:800;color:#fff;margin:var(--space-sm) 0;">$12<span style="font-size:1rem;">/mo</span></div>
+        <p style="color:rgba(255,255,255,0.8);font-size:0.9rem;line-height:1.7;margin-bottom:var(--space-lg);">Unlimited movies, priority booking, 20% food discount, monthly premiere access.</p>
+        <a href="membership.html" class="btn btn-gold btn-sm" style="display:inline-flex;">Join Now</a>
+      </div>
+
+      <div class="feature-card reveal delay-3" style="text-align:center;border-top:3px solid var(--accent);">
+        <div class="feature-icon" style="margin:0 auto var(--space-lg);background:rgba(245,166,35,0.1);color:var(--secondary);"><i class="fas fa-gem"></i></div>
+        <h3 class="feature-title">CineMax Platinum</h3>
+        <div style="font-family:var(--font-display);font-size:2.5rem;font-weight:800;color:var(--secondary);margin:var(--space-sm) 0;">$29<span style="font-size:1rem;">/mo</span></div>
+        <p class="feature-desc" style="margin-bottom:var(--space-lg);">All Gold perks + VIP hall access, private lounge, red carpet premiere invites.</p>
+        <a href="membership.html" class="btn btn-gold btn-sm" style="display:inline-flex;">Go Platinum</a>
+      </div>
+
+    </div>
+
+    <!-- Big CTA -->
+    <div class="reveal" style="text-align:center;padding:var(--space-4xl);background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-2xl);position:relative;overflow:hidden;">
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at center, rgba(229,9,20,0.07) 0%, transparent 70%);"></div>
+      <div style="position:relative;z-index:2;">
+        <div style="font-size:2rem;margin-bottom:var(--space-md);color:var(--primary);"><i class="fas fa-bowl-food"></i></div>
+        <h2 style="margin-bottom:var(--space-md);">Start Your <span class="gradient-text">Cinema Journey</span> Today</h2>
+        <p style="color:var(--text-secondary);max-width:480px;margin:0 auto var(--space-2xl);">
+          Over 50,000 members can't be wrong. Join CineMax and never pay full price for a movie again.
+        </p>
+        <div class="flex-center gap-lg" style="flex-wrap:wrap;">
+          <a href="membership.html" class="btn btn-primary btn-lg"><i class="fas fa-id-card"></i> Join Free Today</a>
+          <a href="movies.html" class="btn btn-secondary btn-lg">Browse Movies</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo">
+          <div class="logo-icon"><i class="fas fa-film"></i></div>
+          <div class="logo-text"><span class="logo-name">CINE<span>MAX</span></span><span class="logo-tagline">Premium Cinemas</span></div>
+        </a>
+        <p class="footer-desc">Your ultimate cinematic destination. Experience blockbusters, indie gems, and special screenings in state-of-the-art halls.</p>
+        <div class="social-links">
+          <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="social-link" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+          <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-link" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+          <a href="#" class="social-link" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-col-title">Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="index.html" class="footer-link">Home</a></li>
+          <li><a href="about.html" class="footer-link">About Us</a></li>
+          <li><a href="services.html" class="footer-link">Our Services</a></li>
+          <li><a href="movies.html" class="footer-link">Now Showing</a></li>
+          <li><a href="membership.html" class="footer-link">Membership</a></li>
+          <li><a href="contact.html" class="footer-link">Contact Us</a></li>
+          <li><a href="user-dashboard.html" class="footer-link">User Dashboard</a></li>
+          <li><a href="admin-dashboard.html" class="footer-link">Admin Dashboard</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-col-title">Our Services</h4>
+        <ul class="footer-links">
+          <li><a href="services.html" class="footer-link">IMAX Experience</a></li>
+          <li><a href="services.html" class="footer-link">4DX Screenings</a></li>
+          <li><a href="services.html" class="footer-link">VIP Lounges</a></li>
+          <li><a href="services.html" class="footer-link">Private Screenings</a></li>
+          <li><a href="services.html" class="footer-link">Online Booking</a></li>
+          <li><a href="services.html" class="footer-link">Gift Cards</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-col-title">Contact Us</h4>
+        <div class="footer-contact-items">
+          <div class="footer-contact-item">
+            <div class="footer-contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div class="footer-contact-text"><span>Location</span><p>42 Cinema Boulevard, Downtown District</p></div>
+          </div>
+          <div class="footer-contact-item">
+            <div class="footer-contact-icon"><i class="fas fa-phone"></i></div>
+            <div class="footer-contact-text"><span>Phone</span><a href="tel:+18005246369">+1 (800) 524-CINE</a></div>
+          </div>
+          <div class="footer-contact-item">
+            <div class="footer-contact-icon"><i class="fas fa-envelope"></i></div>
+            <div class="footer-contact-text"><span>Email</span><a href="mailto:hello@cinemax.com">hello@cinemax.com</a></div>
+          </div>
+        </div>
+        <h4 class="footer-col-title" style="margin-top:1.5rem;">Newsletter</h4>
+        <form class="newsletter-form" onsubmit="return false;">
+          <input type="email" class="newsletter-input" placeholder="Your email address" aria-label="Email for newsletter">
+          <button type="submit" class="newsletter-btn" aria-label="Subscribe"><i class="fas fa-paper-plane"></i></button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copyright">&copy; 2026 <span>CineMax</span>. All Rights Reserved.</p>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms &amp; Conditions</a>
+        <a href="#">Cookie Policy</a>
+        <a href="#">Accessibility</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<button class="back-to-top" aria-label="Back to top"><i class="fas fa-chevron-up"></i></button>
+
+<script src="assets/js/main.js"></script>
+<script>
+  // Slideshow logic for home 2 hero
+  (function () {
+    const slides = document.querySelectorAll('.h2-slide');
+    const dots = document.querySelectorAll('.slide-dot');
+    let current = 0;
+    let timer;
+
+    function goTo(n) {
+      slides[current].classList.remove('active');
+      dots[current].style.width = '12px';
+      dots[current].style.background = 'rgba(255,255,255,0.3)';
+      current = (n + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      dots[current].style.width = '32px';
+      dots[current].style.background = 'var(--primary)';
+    }
+
+    function autoPlay() {
+      timer = setTimeout(() => { goTo(current + 1); autoPlay(); }, 5000);
+    }
+
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => { clearTimeout(timer); goTo(i); autoPlay(); });
+    });
+
+    autoPlay();
+  })();
+</script>
+</body>
+</html>

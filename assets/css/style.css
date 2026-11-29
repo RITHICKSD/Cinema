@@ -871,6 +871,71 @@ textarea.form-control {
   border-color: var(--primary);
 }
 
+/* ============================================================
+   DIRECTION (LTR / RTL) TOGGLE
+   A single circle showing the active direction (LTR / RTL).
+   Applied to every [data-direction-toggle] button site-wide.
+   ============================================================ */
+.dir-toggle {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: var(--gradient-primary) !important;
+  border: 2px solid var(--border-color) !important;
+  box-shadow: 0 2px 8px rgba(229, 9, 20, 0.35) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  flex-shrink: 0 !important;
+  position: relative !important;
+  overflow: hidden !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.dir-toggle:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 14px rgba(229, 9, 20, 0.5) !important;
+}
+
+.dir-toggle-track {
+  direction: ltr;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.dir-toggle-thumb { display: none !important; }
+
+.dir-toggle-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  line-height: 1;
+  color: #fff;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Default (LTR active): show LTR */
+.dir-toggle .dir-ltr { opacity: 1; transform: scale(1); }
+.dir-toggle .dir-rtl { opacity: 0; transform: scale(0.6); }
+
+/* RTL active: show RTL */
+html[dir="rtl"] .dir-toggle .dir-ltr { opacity: 0; transform: scale(0.6); }
+html[dir="rtl"] .dir-toggle .dir-rtl { opacity: 1; transform: scale(1); }
+
 .btn-login {
   display: inline-flex;
   align-items: center;

@@ -110,8 +110,8 @@
           <button type="button" class="mobile-ctrl-btn" data-theme-toggle title="Toggle Dark/Light Mode">
             <i class="fas fa-sun"></i> <span>Theme</span>
           </button>
-          <button type="button" class="mobile-ctrl-btn" data-direction-toggle title="Toggle RTL/LTR">
-            <i class="fas fa-exchange-alt"></i> <span>Direction</span>
+          <button type="button" class="dir-toggle" data-direction-toggle title="Toggle RTL/LTR" aria-label="Toggle Direction">
+            <span class="dir-toggle-track"><span class="dir-toggle-thumb"></span><span class="dir-toggle-label dir-ltr">LTR</span><span class="dir-toggle-label dir-rtl">RTL</span></span>
           </button>
         </div>
         <a href="login.html" class="mobile-login-btn">
@@ -122,19 +122,8 @@
       navMenu.appendChild(divider);
       navMenu.appendChild(controlsWrap);
 
-      // Bind click handlers for the newly injected buttons
-      const themeBtn = controlsWrap.querySelector('[data-theme-toggle]');
-      if (themeBtn) {
-        themeBtn.addEventListener('click', () => {
-          toggleTheme();
-        });
-      }
-      const dirBtn = controlsWrap.querySelector('[data-direction-toggle]');
-      if (dirBtn) {
-        dirBtn.addEventListener('click', () => {
-          toggleDirection();
-        });
-      }
+      // Injected buttons carry data-theme-toggle / data-direction-toggle,
+      // so the global handlers bound in init() wire them up (no manual binding here).
     }
 
     const closeNav = () => {
